@@ -19,6 +19,7 @@
   <a href="#android">Android</a> &nbsp; · &nbsp;
   <a href="#windows">Windows</a> &nbsp; · &nbsp;
   <a href="#build-from-source">Build from source</a> &nbsp; · &nbsp;
+  <a href="#credits">Credits</a> &nbsp; · &nbsp;
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/issues/new/choose">Give feedback</a>
 </p>
 
@@ -86,17 +87,21 @@ cd LUMEN-PDF
 | [`windows/`](windows/README.md#build-and-verify) | Rust on Windows x64, pinned PDFium included | `cargo build --release --locked --bin LumenPDF` |
 | [`android/`](android/README.md#development) | JDK 17, Android SDK 35, Gradle 8.9 | `gradle :app:assembleDebug` |
 
-## Testing and thanks
+## Testing
 
-Special thanks to my friend for handling the hands-on Android testing and bug reports on a **vivo Y39 running Android 15**.
+The [Android testing notes](android/TESTING.md) cover a **vivo Y39 running Android 15** and phone and tablet layouts on the Android 15 emulator. The [Windows checks](windows/TESTING.md) cover PDF editing and glass rendering.
 
-The [Android testing notes](android/TESTING.md) also cover phone and tablet layouts on the Android 15 emulator. The [Windows checks](windows/TESTING.md) cover PDF editing and glass rendering.
+## Credits
+
+| Contributor | Role | Contribution |
+| :--- | :--- | :--- |
+| [**@Thunder1650V**](https://github.com/Thunder1650V) | **Lead Developer** | Created LUMEN PDF for Windows, Android phones and tablets. |
+| **My friend** | **Secondary Developer** · **Android Tester** · **Bug Reporter** | Tested LUMEN on a vivo Y39 and reported the Android bugs that shaped this release. |
 
 ---
 
 <p align="center">
-  Built by <a href="https://github.com/Thunder1650V"><strong>Thunder1650V</strong></a> &nbsp; · &nbsp;
   <a href="CONTRIBUTING.md">Contribute</a> &nbsp; · &nbsp;
-  <a href="NOTICE.md">Licenses and credits</a>
+  <a href="NOTICE.md">Licenses and third-party credits</a>
 </p>
 
