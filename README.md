@@ -96,7 +96,7 @@ The [Android testing notes](android/TESTING.md) cover a **vivo Y39 running Andro
 | Contributor | Role | Contribution |
 | :--- | :--- | :--- |
 | [**@Thunder1650V**](https://github.com/Thunder1650V) | **Lead Developer** | Created LUMEN PDF for Windows, Android phones and tablets. |
-| **My friend** | **Secondary Developer** · **Android Tester** · **Bug Reporter** | Tested LUMEN on a vivo Y39 and reported the Android bugs that shaped this release. |
+| **The Goated Dumbass 16** | **Secondary Developer** · **Android Tester** · **Bug Reporter** | Tested LUMEN on a vivo Y39 and reported the Android bugs that shaped this release. |
 
 ---
 
