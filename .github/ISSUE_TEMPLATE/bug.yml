@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a problem reading, editing or printing a PDF.
+body:
+  - type: dropdown
+    id: device
+    attributes:
+      label: Where did this happen?
+      options:
+        - Windows
+        - Android phone
+        - Android tablet
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LUMEN version, OS and performance mode
+      placeholder: 0.3.0, Android 15, Lite
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Try Alpine Atlas if possible. Keep personal documents, file paths and private screenshots out of public reports.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true

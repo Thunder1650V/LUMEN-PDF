@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'com.lumenpdf.reader'
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.lumenpdf.reader"
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName '0.3.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging { resources { excludes += ['META-INF/versions/**','META-INF/*.SF','META-INF/*.RSA','META-INF/*.DSA'] } }
+}
+dependencies { implementation 'com.tom-roush:pdfbox-android:2.0.27.0' }
+
+

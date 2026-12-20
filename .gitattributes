@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.iss text eol=crlf
+*.png binary
+*.ico binary
+*.jpg binary
+*.pdf binary
+*.dll binary
+*.lib binary
+/windows/pdfium/** linguist-vendored
+/windows/licenses/** linguist-vendored
+/windows/Cargo.lock linguist-generated

@@ -1,0 +1,97 @@
+<p align="center">
+  <img src="docs/images/lumen.svg" alt="LUMEN PDF — Read, annotate and edit PDFs on Windows and Android" width="100%">
+</p>
+
+<p align="center">
+  <strong>Open a field guide on your phone, mark up a chapter on a tablet, or rearrange a whole book on Windows.</strong><br>
+  LUMEN works with local PDFs, without an account. Floating tools keep the page in place as you edit.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe"><img src="docs/images/setup.svg" width="32%" alt="Download Windows x64 installer"></a>
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip"><img src="docs/images/portable.svg" width="32%" alt="Download Windows x64 portable ZIP"></a>
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Android.apk"><img src="docs/images/android.svg" width="32%" alt="Download Android APK for phones and tablets"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/latest">Release notes</a> &nbsp; · &nbsp;
+  <a href="#android">Android</a> &nbsp; · &nbsp;
+  <a href="#windows">Windows</a> &nbsp; · &nbsp;
+  <a href="#build-from-source">Build from source</a> &nbsp; · &nbsp;
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/issues/new/choose">Give feedback</a>
+</p>
+
+## Start reading
+
+| Device | Get LUMEN | First launch |
+| :--- | :--- | :--- |
+| **Windows x64** · 0.10.3 | [Installer](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe) or [portable ZIP](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip) | Accept the suggested performance mode or pick your own. For portable use, extract the entire ZIP and open `LumenPDF.exe`. |
+| **Android 8+** · 0.3.0 preview | [Phone and tablet APK](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Android.apk) | Install the APK and open **Alpine Atlas** in the library. The same app adapts to both screen sizes. |
+
+Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The Android preview uses a test signing certificate. [Check the SHA-256 hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/SHA256SUMS.txt) before installing. For your first edit, try a copy of [Alpine Atlas](android/app/src/main/assets/Alpine%20Atlas.pdf).
+
+## Android
+
+<p align="center">
+  <a href="docs/images/phone.png"><img src="docs/images/phone.png" width="22%" alt="Phone with an open annotation dock, highlighted text and zoom controls"></a>
+  &nbsp;
+  <a href="docs/images/tablet.png"><img src="docs/images/tablet.png" width="72%" alt="Tablet showing Alpine Atlas between page thumbnails and a notes panel"></a>
+</p>
+
+**Pull the edge arrow inward.** A floating dock opens over the page. Highlight a sentence, sketch in the margin, or tap the colour ring to mix a shade. While drawing, use two fingers to move the page.
+
+**Make a correction.** Use **T** to replace a supported line or **T+** to add text. Set the font, weight and underline. Drop in a photo, drag the crop grid, then position the image on the page.
+
+**Take the edits with you.** Choose **More → Save a copy** to write a new PDF. Share and Print include your latest changes. Export before uninstalling or clearing the app's data.
+
+[Landscape view](docs/images/landscape.png) &nbsp; · &nbsp; [Text editor](docs/images/text.png) &nbsp; · &nbsp; [Photo crop](docs/images/crop.png) &nbsp; · &nbsp; [Android guide](android/README.md)
+
+## Windows
+
+<p align="center">
+  <a href="docs/images/windows.png"><img src="docs/images/windows.png" width="50%" alt="Windows reader in Lite mode with thumbnails, pen tools and page navigation"></a>
+  &nbsp;
+  <a href="docs/images/print.png"><img src="docs/images/print.png" width="45%" alt="Windows print preview with pages 1 and 3 selected"></a>
+</p>
+
+| When you want to… | Try this |
+| :--- | :--- |
+| Read without distractions | Press **F9** for focus mode. Use **Ctrl + 0** to fit the page. |
+| Open a PDF from the web | Press **Ctrl + L** and paste a direct PDF link. LUMEN saves a local copy. |
+| Find an editing tool | Press **Ctrl + K** to search commands. Add notes, draw a signature or export highlights to Markdown. |
+| Assemble a document | Open **Organize pages** to reorder, rotate, merge, split or extract pages. |
+| Print just the marked chapter | Press **Ctrl + P**, choose a range and preview it with annotations on or off. |
+
+[Windows guide](windows/README.md) &nbsp; · &nbsp; [Print options](windows/README.md#print) &nbsp; · &nbsp; [Local storage and recovery](windows/README.md#local-data-and-release-scope)
+
+## Glass and performance
+
+**Full** lets the edges of the controls bend the view underneath. On Android, the glass follows the page. On Windows, it can also show the live desktop around the reading area. Choose **Solid** before screen sharing to hide the desktop behind the controls.
+
+**Lite** keeps smooth scrolling and switches to solid controls. **Eco** reduces memory use further. The Windows installer weighs CPU, RAM, GPU type and dedicated video memory when recommending a mode. Change it later in **Settings → Performance**.
+
+> **Editing limits**  
+> Existing text must be encoded in a supported font and layout. Scans need OCR before their text can be edited. LUMEN does not include OCR or secure redaction. A drawn signature is a visual mark.
+
+## Build from source
+
+```sh
+git clone https://github.com/Thunder1650V/LUMEN-PDF.git
+cd LUMEN-PDF
+```
+
+| Project | Toolchain | Run from the project directory |
+| :--- | :--- | :--- |
+| [`windows/`](windows/README.md#build-and-verify) | Rust on Windows x64, pinned PDFium included | `cargo build --release --locked --bin LumenPDF` |
+| [`android/`](android/README.md#development) | JDK 17, Android SDK 35, Gradle 8.9 | `gradle :app:assembleDebug` |
+
+The [Windows checks](windows/TESTING.md) cover document operations and glass rendering. The [Android test notes](android/TESTING.md) describe emulator coverage and what still needs physical devices.
+
+---
+
+<p align="center">
+  Built by <a href="https://github.com/Thunder1650V"><strong>Thunder1650V</strong></a> &nbsp; · &nbsp;
+  <a href="CONTRIBUTING.md">Contribute</a> &nbsp; · &nbsp;
+  <a href="NOTICE.md">Licenses and credits</a>
+</p>
+

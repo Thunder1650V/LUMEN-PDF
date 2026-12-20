@@ -1,0 +1,8 @@
+LUMEN PDF for Android includes PdfBox-Android 2.0.27.0 by Tom Roush, based on Apache PDFBox from the Apache Software Foundation. Licensed under the Apache License 2.0. See Apache-2.0.txt.
+https://github.com/TomRoush/PdfBox-Android
+https://pdfbox.apache.org/
+
+Bouncy Castle libraries 1.72 are transitive dependencies. See BouncyCastle.txt.
+
+The glass optics adapt rust-glass by Mohammad Amara under the MIT license. See Rust-Glass-MIT.txt.
+https://github.com/MasterKPG/rust-glass

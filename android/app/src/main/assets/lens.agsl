@@ -1,0 +1,46 @@
+// Android adaptation of the two opposing bevels in rust-glass (Rust-Glass-MIT.txt).
+uniform shader scene;
+uniform float2 size;
+uniform float2 ratio;
+uniform float2 touch;
+uniform float density;
+uniform float radius;
+uniform float pressure;
+
+
+float bevel(float depth) {
+    float q=clamp(1.0-depth,0.0,1.0);
+    return 1.0-sqrt(max(0.0,1.0-q*q));
+}
+half4 main(float2 p) {
+    float2 v=p-size*.5;
+    float2 corner=abs(v)-size*.5+radius;
+    float2 outwards=max(corner,0.0);
+    float dist=length(outwards);
+    float depth=max(0.0,radius-dist-min(max(corner.x,corner.y),0.0))/density;
+    float2 n=sign(v)*(dist>.001?outwards/dist:(corner.x>corner.y?float2(1,0):float2(0,1)));
+    float band=min(14.0,radius*.62/density);
+    float edge=1.0-smoothstep(0.0,band,depth);
+    float bend=band*(.84*bevel(depth/band)-.31*bevel(depth/3.1));
+    float2 q=(p-touch)/density;
+    float response=clamp(1.0-dot(q,q)/4700.0,0.0,1.0);
+    float ripple=pressure*response*response;
+    // The resting face is completely transparent. Only the curved band and touch wave draw.
+    float opacity=max(smoothstep(.0,.56,edge),min(1.0,abs(ripple)*2.5));
+    if(opacity<.001)return half4(0.0);
+    float2 displacement=(-n*bend-q*.22*ripple)*density;
+    float2 at=(p+displacement)*ratio;
+    float3 rgb=scene.eval(at).rgb;
+    float facing=dot(n,float2(-.54,-.84));
+    if(edge>.001){
+        float2 chroma=displacement*ratio*.068*facing;
+        rgb.r=scene.eval(at+chroma).r;
+        rgb.b=scene.eval(at-chroma).b;
+    }
+    float rim=(.08+.76*pow(abs(facing),4.0))*(1.0-smoothstep(0.0,1.05,depth));
+    float bevelShade=exp(-depth*depth*.092);
+    float reflection=.16*bevelShade*max(0.0,facing);
+    float3 c=rgb*(1.0-.25*bevelShade*max(0.0,-facing));
+    c=mix(c,float3(1),clamp(rim+reflection+.12*ripple,0.0,.88));
+    return half4(c*opacity,opacity);
+}
