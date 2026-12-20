@@ -96,6 +96,12 @@ impl App {
                 return;
             }
             ui.label("Window material");
+            #[cfg(target_os="linux")]
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut prefs.material, 0, "Liquid Glass");
+                ui.selectable_value(&mut prefs.material, 3, "Solid");
+            });
+            #[cfg(windows)]
             options(
                 ui,
                 &mut prefs.material,
@@ -111,8 +117,12 @@ impl App {
                 ui.separator();
                 options(ui,&mut prefs.finish,&["Clear","Regular","Thick"]);
                 ui.add(Slider::new(&mut prefs.refraction,0.0..=24.).text("Edge refraction"));
+                #[cfg(windows)]
                 switch(ui,"Refract the live desktop",&mut prefs.live_desktop,t.accent);
                 ui.strong(crate::glass::status());
+                #[cfg(target_os="linux")]
+                ui.weak("Glass follows the page beneath the tools. Your desktop stays private.");
+                #[cfg(windows)]
                 ui.weak("Uses an in-memory sample behind Lumen. Background windows may appear in screen shares. Turn off for Windows blur only.");
             }
         });
@@ -136,6 +146,10 @@ impl App {
         ui.strong("Files");
         group.show(ui, |ui| {
             ui.set_min_width(407.);
+            #[cfg(target_os = "linux")]
+            if platform::recovery_unavailable() {
+                ui.weak("Recovery is off. Install secret-tool, unlock your keyring and restart LUMEN.");
+            }
             switch(ui, "Keep a backup when saving", &mut prefs.backup, t.accent);
             switch(
                 ui,

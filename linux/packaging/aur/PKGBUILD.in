@@ -1,0 +1,27 @@
+# Maintainer: Thunder1650V <168309202+Thunder1650V@users.noreply.github.com>
+pkgname=lumen-pdf-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Read, highlight and annotate PDF documents'
+arch=('x86_64')
+url='https://github.com/Thunder1650V/LUMEN-PDF'
+license=('MIT')
+depends=('glibc' 'gcc-libs' 'libglvnd' 'libx11' 'libxcursor' 'libxi' 'libxrandr'
+         'libxfixes' 'libxkbcommon' 'libxkbcommon-x11' 'wayland' 'libsecret'
+         'ca-certificates' 'xdg-utils' 'xdg-desktop-portal')
+optdepends=('xdg-desktop-portal-gtk: GNOME and GTK file and print dialogs'
+            'xdg-desktop-portal-kde: Plasma file and print dialogs'
+            'gnome-keyring: secret storage for crash recovery')
+provides=("lumen-pdf=$pkgver")
+conflicts=('lumen-pdf')
+options=('!strip' '!debug')
+source=("$url/releases/download/linux-v$pkgver/lumen-pdf-$pkgver-linux-x86_64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+    cd "$srcdir/lumen-pdf-$pkgver-linux-x86_64"
+    install -dm755 "$pkgdir/usr/bin" "$pkgdir/usr/lib"
+    cp -a lib/lumen-pdf "$pkgdir/usr/lib/"
+    cp -a share "$pkgdir/usr/"
+    ln -s ../lib/lumen-pdf/lumen-pdf "$pkgdir/usr/bin/lumen-pdf"
+}

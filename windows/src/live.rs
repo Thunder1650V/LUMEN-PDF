@@ -18,15 +18,7 @@ use windows_sys::Win32::{
     UI::{Accessibility::*, Magnification::*, WindowsAndMessaging::*},
 };
 
-#[derive(Default)]
-pub struct Field {
-    pub w: usize,
-    pub h: usize,
-    pub bgra: Vec<u8>,
-    pub serial: u64,
-    pub origin: [i32; 2],
-    pub step: usize,
-}
+use crate::glass::Field;
 #[derive(Default)]
 struct Shared {
     stop: AtomicBool,

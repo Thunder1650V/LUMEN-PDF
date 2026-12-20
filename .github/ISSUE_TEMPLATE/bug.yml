@@ -7,6 +7,7 @@ body:
       label: Where did this happen?
       options:
         - Windows
+        - Linux
         - Android phone
         - Android tablet
     validations:

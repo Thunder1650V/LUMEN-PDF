@@ -126,7 +126,9 @@ fn run(db: &mut HashMap<u64, Document>, id: u64, job: Job, cancel: &AtomicU64) -
             let meta = d.meta();
             if meta.dirty {
                 if let Err(err) = crate::platform::snapshot(&d.path, d.data()) {
-                    eprintln!("Recovery unavailable {err}")
+                    #[cfg(target_os = "linux")]
+                    crate::platform::warn_recovery();
+                    eprintln!("Recovery error: {err}")
                 }
             } else {
                 crate::platform::clear(&d.path)

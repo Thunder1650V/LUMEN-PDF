@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1400" height="420" viewBox="0 0 1400 420" role="img" aria-labelledby="title desc">
 <title id="title">LUMEN PDF</title>
-<desc id="desc">An alpine sunset over a lake. A PDF reader and editor for Windows and Android.</desc>
+<desc id="desc">An alpine sunset over a lake. A PDF reader and editor for Windows, Linux and Android.</desc>
 <defs>
   <clipPath id="frame"><rect width="1400" height="420" rx="36"/></clipPath>
   <linearGradient id="sky" x2="0" y2="1">
@@ -37,7 +37,7 @@
     <g font-family="Segoe UI,Helvetica,Arial,sans-serif" fill="white">
       <text x="122" y="78" font-size="88" font-weight="700" letter-spacing="3">LUMEN<tspan font-weight="300" fill="#e2d9ff" letter-spacing="0"> PDF</tspan></text>
       <text x="2" y="155" font-size="33" fill="#f7efff" font-weight="400">Read, annotate and edit PDFs.</text>
-      <text x="4" y="210" font-size="18" letter-spacing="4" font-weight="600" fill="#c9b7ff">WINDOWS   ·   ANDROID</text>
+      <text x="4" y="210" font-size="18" letter-spacing="4" font-weight="600" fill="#c9b7ff">WINDOWS   ·   LINUX   ·   ANDROID</text>
     </g>
   </g>
 </g>

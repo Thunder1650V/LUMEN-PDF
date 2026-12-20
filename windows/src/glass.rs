@@ -1,9 +1,24 @@
 //! One GL program, two low-resolution desktop samples, and three local
 //! framebuffer textures. Calls execute on eframe's single GL render thread.
-use crate::{
-    app::Prefs,
-    live::{Field, Live},
-};
+use crate::app::Prefs;
+#[cfg(windows)]
+use crate::live::Live;
+#[derive(Default)]
+pub struct Field {
+    pub w: usize,
+    pub h: usize,
+    pub bgra: Vec<u8>,
+    pub serial: u64,
+    pub origin: [i32; 2],
+    pub step: usize,
+}
+
+pub fn tracking() -> bool {
+    #[cfg(windows)]
+    { crate::caption::tracking() }
+    #[cfg(target_os = "linux")]
+    { false }
+}
 use eframe::{
     egui::*,
     egui_glow::CallbackFn,
@@ -38,6 +53,7 @@ struct Params {
 }
 struct State {
     gpu: Option<Gpu>,
+    #[cfg(windows)]
     live: Option<Live>,
     frame: Option<Arc<Field>>,
     fast: bool,
@@ -45,7 +61,9 @@ struct State {
     motion: Dynamics,
     enabled: bool,
     clear: bool,
+    #[cfg(windows)]
     arrival: f64,
+    #[cfg(windows)]
     transition: f32,
 }
 thread_local! {static STATE:RefCell<Option<State>>=const{RefCell::new(None)};}
@@ -57,6 +75,7 @@ pub fn init(gl: Option<&gl::Context>) {
     });
     STATE.set(Some(State {
         gpu,
+        #[cfg(windows)]
         live: None,
         frame: None,
         params: Params {
@@ -72,7 +91,9 @@ pub fn init(gl: Option<&gl::Context>) {
         motion: Default::default(),
         enabled: false,
         clear: false,
+        #[cfg(windows)]
         arrival: 0.,
+        #[cfg(windows)]
         transition: 0.,
     }))
 }
@@ -87,8 +108,13 @@ pub fn status() -> &'static str {
     STATE.with_borrow(|s| match s.as_ref() {
         None => "Glass renderer off",
         Some(s) if s.gpu.is_none() => "Using the compatibility renderer",
+        #[cfg(target_os="linux")]
+        _ => "Live refraction over the document",
+        #[cfg(windows)]
         Some(s) if s.frame.is_some() => "Live desktop refraction is active",
+        #[cfg(windows)]
         Some(s) if s.live.is_some() => "Windows blur while the desktop is unavailable",
+        #[cfg(windows)]
         _ => "Windows blur only",
     })
 }
@@ -120,12 +146,19 @@ pub fn begin(
         )
     });
     let screen = ctx.screen_rect();
+    #[cfg(target_os="linux")]
+    let _ = (hwnd, side, reader);
+    #[cfg(windows)]
     let dpi = ctx.pixels_per_point();
     let mut transition_due = false;
     let animate = STATE.with_borrow_mut(|s| {
         let Some(s) = s.as_mut() else { return false };
-        s.fast = crate::caption::tracking() && allow_capture;
+        s.fast = tracking() && allow_capture;
         s.enabled = p.material == 0 && s.gpu.is_some();
+        #[cfg(target_os="linux")]
+        let (blend, origin, transitioning) = (1., [0;2], false);
+        #[cfg(windows)]
+        let (blend, origin, transitioning) = {
         let mut blend = 1.;
         let mut origin = [0; 2];
         let mut transitioning = false;
@@ -179,6 +212,8 @@ pub fn begin(
                 s.clear = true
             }
         }
+        (blend, origin, transitioning)
+        };
         if s.clear {
             if let (Some(gpu), Some(g)) = (&mut s.gpu, g) {
                 unsafe {
@@ -326,7 +361,12 @@ pub fn paint(p: &Painter, r: Rect, rad: f32, dark: bool, source: Source) -> bool
         params.optics[0] *= 0.36;
         params.optics[2] = 0.65;
     } else if source == Source::Sheet {
-        tint = (tint + 0.22).clamp(0.22, 0.74);
+        // The Linux print sheet often overlaps high-contrast page text.
+        tint = if cfg!(target_os = "linux") {
+            (tint + 0.72).clamp(0.76, 0.92)
+        } else {
+            (tint + 0.22).clamp(0.22, 0.74)
+        };
     } else if source == Source::Dock {
         tint = (tint + 0.035).clamp(0.04, 0.58);
         params.optics[0] *= 0.76;
@@ -644,6 +684,7 @@ pub fn reveal(ctx: &Context, first: bool, still: bool, layer: LayerId, r: Rect) 
     tr * r
 }
 
+#[cfg(windows)]
 pub fn measurements() -> (u64, f32) {
     STATE.with_borrow(|s| {
         s.as_ref()

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 96" width="348" height="96">
+<title>Linux preview — DEB, RPM and Arch</title>
+<rect x="1" y="1" width="346" height="94" rx="23" fill="#38305d" stroke="#9286cc" stroke-width="1.5"/>
+<g fill="none" stroke="#e7deff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="31" width="40" height="34" rx="6"/><path d="M31 41l7 7-7 7m12 0h10"/></g>
+<g font-family="Segoe UI,Helvetica,Arial,sans-serif"><text x="80" y="45" fill="#fff" font-size="23" font-weight="600">Linux preview</text><text x="81" y="68" fill="#ded5ff" font-size="13" letter-spacing="1.6">DEB  /  RPM  /  ARCH</text></g>
+<path d="M314 39v17m-7-7 7 7 7-7" fill="none" stroke="#efeaff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+</svg>

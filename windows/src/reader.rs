@@ -124,7 +124,7 @@ impl App {
     pub fn cache(&mut self) {
         // Permit only one in-flight render. Recompute priorities from the visible
         // pages each frame, dropping obsolete resize and scroll requests.
-        if self.requested.is_none() && self.print.progress.is_none() && !crate::caption::tracking()
+        if self.requested.is_none() && self.print.progress.is_none() && !crate::glass::tracking()
         {
             if self.resized.elapsed().as_millis() < 85
                 && self.desired.iter().any(|k| {

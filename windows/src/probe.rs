@@ -168,6 +168,7 @@ impl App {
                     && self.active.is_some()
                     && self.requested.is_none()
                     && self.desired.iter().all(|k| self.tiles.contains_key(k));
+                #[cfg(windows)]
                 if advance {
                     let hits = crate::caption::check(
                         self.hwnd,

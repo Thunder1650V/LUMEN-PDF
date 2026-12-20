@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.Thunder1650V.LumenPDF</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>LUMEN PDF</name>
+  <summary>Read, highlight and annotate PDF documents</summary>
+  <description>
+    <p>LUMEN PDF puts study tools within reach while you read. Open documents in tabs, highlight key passages and export study notes. Use the floating toolbar to draw, edit supported text and organize pages.</p>
+    <p>Choose Full for animated glass or use Lite and Eco to limit resource use on older computers.</p>
+  </description>
+  <launchable type="desktop-id">io.github.Thunder1650V.LumenPDF.desktop</launchable>
+  <url type="homepage">https://github.com/Thunder1650V/LUMEN-PDF</url>
+  <url type="bugtracker">https://github.com/Thunder1650V/LUMEN-PDF/issues</url>
+  <provides><binary>lumen-pdf</binary><mediatype>application/pdf</mediatype></provides>
+</component>

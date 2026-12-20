@@ -1,0 +1,33 @@
+pkgbase = lumen-pdf-bin
+	pkgdesc = Read, highlight and annotate PDF documents
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/Thunder1650V/LUMEN-PDF
+	arch = x86_64
+	license = MIT
+	depends = glibc
+	depends = gcc-libs
+	depends = libglvnd
+	depends = libx11
+	depends = libxcursor
+	depends = libxi
+	depends = libxrandr
+	depends = libxfixes
+	depends = libxkbcommon
+	depends = libxkbcommon-x11
+	depends = wayland
+	depends = libsecret
+	depends = ca-certificates
+	depends = xdg-utils
+	depends = xdg-desktop-portal
+	optdepends = xdg-desktop-portal-gtk: GNOME and GTK file and print dialogs
+	optdepends = xdg-desktop-portal-kde: Plasma file and print dialogs
+	optdepends = gnome-keyring: secret storage for crash recovery
+	provides = lumen-pdf=0.1.0
+	conflicts = lumen-pdf
+	options = !strip
+	options = !debug
+	source = https://github.com/Thunder1650V/LUMEN-PDF/releases/download/linux-v0.1.0/lumen-pdf-0.1.0-linux-x86_64.tar.gz
+	sha256sums = 8e61778507598266032d53230e813750e18644f6e3a5f4a1ce44c5b7e6e4f5fe
+
+pkgname = lumen-pdf-bin

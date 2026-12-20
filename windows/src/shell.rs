@@ -514,6 +514,7 @@ impl App {
                 t.muted,
             )
         }
+        #[cfg(windows)]
         crate::caption::layout(
             c.pixels_per_point(),
             skip,
@@ -799,13 +800,13 @@ fn maximize(c: &Context) {
 
 impl eframe::App for App {
     fn raw_input_hook(&mut self, _: &Context, raw: &mut RawInput) {
-        if self.check_ui && self.optical.is_none() {
+        if self.check_ui && !self.optical_active() {
             self.test_input(raw);
             return;
         }
         if self.profile.is_some() {
             raw.events.retain(|e| matches!(e, Event::Screenshot { .. }));
-            if self.snapped == 4 && (self.optical.is_none() || self.bench) {
+            if self.snapped == 4 && (!self.optical_active() || self.bench) {
                 raw.events.push(Event::PointerMoved(pos2(710., 380.)));
                 raw.events.push(Event::MouseWheel {
                     unit: MouseWheelUnit::Line,
@@ -849,7 +850,10 @@ impl eframe::App for App {
                 .iter()
                 .any(|e| matches!(e, Event::WindowFocused(true)))
         }) {
-            self.os_dark = platform::dark();
+            #[cfg(windows)]
+            { self.os_dark = platform::dark(); }
+            #[cfg(target_os = "linux")]
+            { self.os_dark = c.system_theme().map_or_else(platform::dark, |t| t == eframe::egui::Theme::Dark); }
         }
         for p in c.input(|i| {
             i.raw
@@ -868,7 +872,7 @@ impl eframe::App for App {
             &self.pref,
             self.side,
             self.active.is_some(),
-            (self.profile.is_none() || self.optical.is_some()) && !self.theme.opaque,
+            (self.profile.is_none() || self.optical_active()) && !self.theme.opaque,
             frame.gl().map(|x| x.as_ref()),
         );
         let t = self.theme;
@@ -925,9 +929,10 @@ impl eframe::App for App {
         });
         self.sheets(c);
         self.cache();
-        if self.check_ui && self.optical.is_none() {
+        if self.check_ui && !self.optical_active() {
             self.test_ui(c)
-        } else if self.optical.is_some() {
+        } else if self.optical_active() {
+            #[cfg(windows)]
             self.check_glass(c)
         } else if self.profile.is_some() {
             self.probe(c);

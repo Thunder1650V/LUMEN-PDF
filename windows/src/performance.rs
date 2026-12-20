@@ -1,7 +1,9 @@
 //! Shared by Setup and the viewer. Keep the numeric IDs of saved profiles stable.
-#[path = "gpu.rs"]
+#[cfg_attr(windows, path = "gpu.rs")]
+#[cfg_attr(target_os = "linux", path = "../../linux/src/gpu.rs")]
 pub mod gpu;
 use gpu::Graphics;
+#[cfg(windows)]
 use windows_sys::Win32::System::SystemInformation::*;
 
 pub const AUTO: usize = 0;
@@ -47,6 +49,7 @@ impl Hardware {
     }
 }
 
+#[cfg(windows)]
 fn physical_cores() -> Option<usize> {
     unsafe {
         let mut bytes = 0;
@@ -69,6 +72,11 @@ fn physical_cores() -> Option<usize> {
     }
 }
 
+#[cfg(target_os="linux")]
+pub fn hardware() -> Hardware {
+    gpu::hardware()
+}
+#[cfg(windows)]
 pub fn hardware() -> Hardware {
     static INFO: std::sync::OnceLock<Hardware> = std::sync::OnceLock::new();
     let mut hw = *INFO.get_or_init(|| {

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=LUMEN PDF
+GenericName=PDF Reader and Editor
+Comment=Read, highlight and annotate PDF documents
+Exec=lumen-pdf %F
+Icon=io.github.Thunder1650V.LumenPDF
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+Keywords=PDF;Documents;Reader;Highlights;Study;Notes;
+StartupWMClass=io.github.Thunder1650V.LumenPDF

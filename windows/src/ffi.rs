@@ -1,24 +1,26 @@
-//! Windows x64 bindings for the pinned non-V8 PDFium build in pdfium/.
+//! Desktop PDFium bindings. C unsigned long is 32-bit on Windows and 64-bit on Linux x86-64.
 #![allow(dead_code, non_snake_case)]
+use std::ffi::c_ulong;
 pub type H = *mut std::ffi::c_void;
 #[repr(C)]
 pub struct Writer {
     pub version: i32,
-    pub write: unsafe extern "C" fn(*mut Writer, *const u8, u32) -> i32,
+    pub write: unsafe extern "C" fn(*mut Writer, *const u8, c_ulong) -> i32,
     pub bytes: *mut std::ffi::c_void,
 }
-#[link(name = "pdfium", kind = "raw-dylib")]
+#[cfg_attr(windows, link(name = "pdfium", kind = "raw-dylib"))]
+#[cfg_attr(target_os = "linux", link(name = "pdfium"))]
 extern "C" {
     pub fn FPDF_DestroyLibrary();
     pub fn FPDF_GetPageSizeByIndexF(doc: H, i: i32, size: *mut [f32; 2]) -> i32;
     pub fn FPDFBitmap_CreateEx(w: i32, h: i32, format: i32, buf: *mut u8, stride: i32) -> H;
     pub fn FPDF_InitLibrary() -> ();
-    pub fn FPDF_SetSandBoxPolicy(policy_: u32, enable_: i32) -> ();
+    pub fn FPDF_SetSandBoxPolicy(policy_: c_ulong, enable_: i32) -> ();
     pub fn FPDF_LoadMemDocument64(data_: H, size_: usize, password_: *const u8) -> H;
-    pub fn FPDF_GetLastError() -> u32;
+    pub fn FPDF_GetLastError() -> c_ulong;
     pub fn FPDF_CloseDocument(doc_: H) -> ();
     pub fn FPDF_GetPageCount(doc_: H) -> i32;
-    pub fn FPDF_GetDocPermissions(doc_: H) -> u32;
+    pub fn FPDF_GetDocPermissions(doc_: H) -> c_ulong;
     pub fn FPDF_GetSecurityHandlerRevision(doc_: H) -> i32;
     pub fn FPDF_GetSignatureCount(doc_: H) -> i32;
     pub fn FPDF_LoadPage(doc_: H, index_: i32) -> H;
@@ -55,7 +57,7 @@ extern "C" {
     pub fn FPDFBitmap_Destroy(bitmap_: H) -> ();
     pub fn FPDFBitmap_GetBuffer(bitmap_: H) -> H;
     pub fn FPDFBitmap_GetStride(bitmap_: H) -> i32;
-    pub fn FPDFBitmap_FillRect(bitmap_: H, l_: i32, t_: i32, w_: i32, h_: i32, color_: u32) -> i32;
+    pub fn FPDFBitmap_FillRect(bitmap_: H, l_: i32, t_: i32, w_: i32, h_: i32, color_: c_ulong) -> i32;
     pub fn FPDF_RenderPageBitmap(
         bitmap_: H,
         page_: H,
@@ -116,13 +118,13 @@ extern "C" {
         annot_: H,
         key_: *const u8,
         buffer_: *mut u8,
-        length_: u32,
-    ) -> u32;
+        length_: c_ulong,
+    ) -> c_ulong;
     pub fn FPDFAnnot_SetFlags(annot_: H, flags_: i32) -> i32;
     pub fn FPDFAnnot_SetBorder(annot_: H, h_: f32, v_: f32, width_: f32) -> i32;
     pub fn FPDFAnnot_AddInkStroke(annot_: H, points_: *const [f32; 2], count_: usize) -> i32;
     pub fn FPDFAnnot_SetAP(annot_: H, mode_: i32, value_: *const u16) -> i32;
-    pub fn FPDF_SaveAsCopy(doc_: H, writer_: *mut Writer, flags_: u32) -> i32;
+    pub fn FPDF_SaveAsCopy(doc_: H, writer_: *mut Writer, flags_: c_ulong) -> i32;
     pub fn FPDF_CreateNewDocument() -> H;
     pub fn FPDFPage_New(doc_: H, index_: i32, width_: f64, height_: f64) -> H;
     pub fn FPDFPage_Delete(doc_: H, index_: i32) -> ();
@@ -130,10 +132,10 @@ extern "C" {
         dest_: H,
         src_: H,
         indices_: *const i32,
-        length_: u32,
+        length_: c_ulong,
         index_: i32,
     ) -> i32;
-    pub fn FPDF_MovePages(doc_: H, indices_: *const i32, length_: u32, dest_: i32) -> i32;
+    pub fn FPDF_MovePages(doc_: H, indices_: *const i32, length_: c_ulong, dest_: i32) -> i32;
     pub fn FPDFPage_GenerateContent(page_: H) -> i32;
     pub fn FPDFPage_SetCropBox(page_: H, l_: f32, b_: f32, r_: f32, t_: f32) -> ();
     pub fn FPDFPage_CountObjects(page_: H) -> i32;
@@ -150,7 +152,7 @@ extern "C" {
     pub fn FPDFPageObj_SetMatrix(obj_: H, matrix_: *const [f32; 6]) -> i32;
     pub fn FPDFTextObj_GetFont(obj_: H) -> H;
     pub fn FPDFTextObj_GetFontSize(obj_: H, size_: *mut f32) -> i32;
-    pub fn FPDFTextObj_GetText(obj_: H, textPage_: H, buffer_: *mut u8, length_: u32) -> u32;
+    pub fn FPDFTextObj_GetText(obj_: H, textPage_: H, buffer_: *mut u8, length_: c_ulong) -> c_ulong;
     pub fn FPDFFont_GetBaseFontName(font_: H, buffer_: *mut u8, length_: usize) -> usize;
     pub fn FPDFFont_GetIsEmbedded(font_: H) -> i32;
     pub fn FPDFFont_GetWeight(font_: H) -> i32;
@@ -183,7 +185,7 @@ extern "C" {
     ) -> i32;
     pub fn FPDFBookmark_GetFirstChild(doc_: H, bookmark_: H) -> H;
     pub fn FPDFBookmark_GetNextSibling(doc_: H, bookmark_: H) -> H;
-    pub fn FPDFBookmark_GetTitle(bookmark_: H, buffer_: *mut u8, length_: u32) -> u32;
+    pub fn FPDFBookmark_GetTitle(bookmark_: H, buffer_: *mut u8, length_: c_ulong) -> c_ulong;
     pub fn FPDFBookmark_GetDest(doc_: H, bookmark_: H) -> H;
     pub fn FPDFDest_GetDestPageIndex(doc_: H, dest_: H) -> i32;
     pub fn FPDFLink_GetLinkAtPoint(page_: H, x_: f64, y_: f64) -> H;
@@ -206,6 +208,6 @@ extern "C" {
         bottom: *mut f64,
     ) -> i32;
     pub fn FPDFLink_GetAction(link_: H) -> H;
-    pub fn FPDFAction_GetType(action_: H) -> u32;
-    pub fn FPDFAction_GetURIPath(doc_: H, action_: H, buffer_: *mut u8, length_: u32) -> u32;
+    pub fn FPDFAction_GetType(action_: H) -> c_ulong;
+    pub fn FPDFAction_GetURIPath(doc_: H, action_: H, buffer_: *mut u8, length_: c_ulong) -> c_ulong;
 }

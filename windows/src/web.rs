@@ -2,11 +2,11 @@
 //! commits the file on success, so cancel/error paths never open partial data.
 use eframe::egui::Context;
 use std::{
-    ffi::c_void,
-    fs::{self, File},
+
+    fs,
     io::Write,
     path::{Path, PathBuf},
-    ptr::{null, null_mut},
+
     sync::{
         atomic::{AtomicBool, AtomicU64, Ordering::Relaxed},
         mpsc::{self, Receiver},
@@ -15,6 +15,9 @@ use std::{
     time::{Duration, Instant},
 };
 use url::Url;
+#[cfg(windows)]
+use std::{fs::File,ffi::c_void,ptr::{null,null_mut}};
+#[cfg(windows)]
 use windows_sys::Win32::Networking::WinHttp::*;
 type Result<T> = std::result::Result<T, String>;
 const LIMIT: u64 = 100 * 1024 * 1024;
@@ -45,7 +48,9 @@ pub fn address(raw: &str) -> Result<Url> {
     Ok(url)
 }
 
+#[cfg(windows)]
 struct Handle(*mut c_void);
+#[cfg(windows)]
 impl Handle {
     fn new(raw: *mut c_void) -> Result<Self> {
         if raw.is_null() {
@@ -73,6 +78,7 @@ impl Handle {
         String::from_utf16(&buf[..len as usize / 2]).ok()
     }
 }
+#[cfg(windows)]
 impl Drop for Handle {
     fn drop(&mut self) {
         unsafe {
@@ -80,15 +86,18 @@ impl Drop for Handle {
         }
     }
 }
+#[cfg(windows)]
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
 }
+#[cfg(windows)]
 fn network_error() -> String {
     format!(
         "Could not download the PDF. Check your connection and the URL. ({})",
         std::io::Error::last_os_error()
     )
 }
+#[cfg(windows)]
 fn check(ok: i32) -> Result<()> {
     if ok != 0 {
         Ok(())
@@ -110,6 +119,21 @@ impl Drop for Pending {
     }
 }
 impl Pending {
+    #[cfg(target_os = "linux")]
+    fn save(self) -> Result<PathBuf> {
+        // Hard-link in the same folder, then Pending::drop unlinks the part file.
+        for i in 1..=1000 {
+            let suffix = if i == 1 { String::new() } else { format!(" ({i})") };
+            let dest = self.0.with_file_name(format!("{}{suffix}.pdf", self.1));
+            match fs::hard_link(&self.0, &dest) {
+                Ok(()) => return Ok(dest),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(e.to_string()),
+            }
+        }
+        Err("Too many local copies of this document.".into())
+    }
+    #[cfg(windows)]
     fn save(self) -> Result<PathBuf> {
         // MoveFileW never replaces an existing document, including if a
         // second instance finishes a download at the same time.
@@ -170,6 +194,7 @@ impl Transfer {
         )
     }
 }
+#[cfg(windows)]
 fn download(mut url: Url, dir: &Path, p: &Progress) -> Result<Pending> {
     let start = Instant::now();
     let running = || {
@@ -331,6 +356,9 @@ fn download(mut url: Url, dir: &Path, p: &Progress) -> Result<Pending> {
     }
     Err("Too many redirects.".into())
 }
+
+#[cfg(target_os="linux")]
+include!("../../linux/src/download.rs");
 
 #[test]
 fn address_validation() {

@@ -102,7 +102,7 @@ impl Drop for Bitmap {
         unsafe { FPDFBitmap_Destroy(self.0) }
     }
 }
-unsafe extern "C" fn write(w: *mut Writer, data: *const u8, n: u32) -> i32 {
+unsafe extern "C" fn write(w: *mut Writer, data: *const u8, n: std::ffi::c_ulong) -> i32 {
     let target = &mut *((*w).bytes as *mut Vec<u8>);
     if n == 0 {
         return 1;
@@ -635,6 +635,9 @@ impl Document {
         Ok(())
     }
 }
+#[cfg(target_os = "linux")]
+pub use crate::platform::atomic;
+#[cfg(windows)]
 pub fn atomic(path: &Path, data: &[u8], backup: bool) -> R<()> {
     use std::io::Write;
     let tmp = path.with_extension(format!(
@@ -739,16 +742,21 @@ unsafe fn mutate(d: &NativeDoc, edit: Edit) -> R<()> {
                 FPDFAnnot_SetFlags(a.0, 4);
                 set(a.0, b"T\0", "LUMEN PDF")?;
                 set(a.0, b"LumenText\0", &text)?;
-                let mut t: windows_sys::Win32::Foundation::SYSTEMTIME = std::mem::zeroed();
-                windows_sys::Win32::System::SystemInformation::GetSystemTime(&mut t);
-                set(
-                    a.0,
-                    b"CreationDate\0",
-                    &format!(
-                        "D:{:04}{:02}{:02}{:02}{:02}{:02}Z",
-                        t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond
-                    ),
-                )?;
+                #[cfg(target_os = "linux")]
+                set(a.0, b"CreationDate\0", &crate::platform::pdf_date()?)?;
+                #[cfg(windows)]
+                {
+                    let mut t: windows_sys::Win32::Foundation::SYSTEMTIME = std::mem::zeroed();
+                    windows_sys::Win32::System::SystemInformation::GetSystemTime(&mut t);
+                    set(
+                        a.0,
+                        b"CreationDate\0",
+                        &format!(
+                            "D:{:04}{:02}{:02}{:02}{:02}{:02}Z",
+                            t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond
+                        ),
+                    )?;
+                }
             }
             p.appearances()?
         }

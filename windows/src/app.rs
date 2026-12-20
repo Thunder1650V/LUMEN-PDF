@@ -53,6 +53,7 @@ impl Prefs {
         }
         args.retain(|arg| {
             let mode = match arg.to_str() {
+                Some("--full") => FULL,
                 Some("--lite") => LITE,
                 Some("--eco") => ECO,
                 _ => return true,
@@ -281,6 +282,7 @@ pub struct App {
     pub start: Instant,
     pub snapped: u8,
     pub bench: bool,
+    #[cfg(windows)]
     pub optical: Option<crate::optical_test::Test>,
     pub check_ui: bool,
     pub test_port: Option<u16>,
@@ -332,7 +334,9 @@ impl App {
             args
         };
         pending.reverse();
+        #[cfg(windows)]
         let mut fonts = FontDefinitions::default();
+        #[cfg(windows)]
         if let Ok(data) = fs::read(r"C:\Windows\Fonts\segoeui.ttf") {
             fonts
                 .font_data
@@ -352,7 +356,10 @@ impl App {
             pref,
             theme: Theme::new(false, [0, 102, 211], 140, 0, false),
             style_key: None,
+            #[cfg(windows)]
             os_dark: platform::dark(),
+            #[cfg(target_os = "linux")]
+            os_dark: cc.egui_ctx.system_theme().map_or_else(platform::dark, |t|t==eframe::egui::Theme::Dark),
             worker: Worker::new(ctx),
             tabs: vec![],
             active: None,
@@ -400,6 +407,7 @@ impl App {
             dragged: None,
             org_dest: 1,
             bench: profile.as_ref().is_some_and(|p| p.join("bench").exists()),
+            #[cfg(windows)]
             optical: profile
                 .as_ref()
                 .filter(|p| {
@@ -418,9 +426,16 @@ impl App {
             samples: vec![],
             total_renders: 0,
         };
+        #[cfg(windows)]
         crate::caption::attach(hwnd);
         app.style();
         app
+    }
+    pub fn optical_active(&self) -> bool {
+        #[cfg(windows)]
+        { self.optical.is_some() }
+        #[cfg(target_os="linux")]
+        { false }
     }
     pub fn style(&mut self) {
         let p = &self.pref;
@@ -775,6 +790,10 @@ impl App {
                     }
                 }
                 Ok(Done::Changed(meta)) => {
+                    #[cfg(target_os = "linux")]
+                    if meta.dirty && platform::take_recovery_warning() {
+                        self.tell("Recovery unavailable. Save your changes with Ctrl+S.");
+                    }
                     self.busy = false;
                     if let Some(i) = i {
                         let t = &mut self.tabs[i];
