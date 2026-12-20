@@ -1,10 +1,14 @@
 # Android 0.3.0 preview verification
 
-## Environment
+## Physical device
+
+A friend of the project maintainer tested LUMEN on a **vivo Y39 running Android 15** and submitted the Android bug reports. The detailed checks and measurements below come from the emulator and exported PDFs.
+
+## Build and emulator
 
 The SDK command-line build used Java 17, Android platform 35 and build tools 34.0.0. The signed update installed over 0.2.0 on an Android 15 x86_64 emulator configured for two CPU cores and 2 GB RAM. The emulator used Full performance mode. Signature checks passed for v2 and v3.
 
-## Checks during this update
+## Emulator and export checks
 
 - Opened the sample from the existing library. Local text, note, highlight, pen and image edits from 0.2.0 were preserved.
 - Used two corner drags to change both dimensions of the crop, applied the crop and checked that tapping the corner × removed the photo. Undo restored it. Selected a new eraser diameter from the preview slider.
@@ -20,5 +24,5 @@ Compared screenshots at the same location with the floating dock closed and open
 
 ## Remaining checks
 
-No measurements on physical phones, tablets or printers. Hardware frame pacing, thermal behaviour, manufacturer-specific gesture navigation, Android 8–12 mesh rendering and uncommon PDF font encodings need device or document-specific testing. Android Studio and a separate clean Gradle build have not been tested.
+Physical tablet and printer testing is still pending. No frame pacing or thermal measurements are recorded for the vivo Y39. Manufacturer-specific gestures, Android 8–12 mesh rendering and uncommon PDF font encodings need further testing. Android Studio and a separate clean Gradle build have not been tested.
 

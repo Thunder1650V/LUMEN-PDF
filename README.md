@@ -3,8 +3,9 @@
 </p>
 
 <p align="center">
-  <strong>Open a field guide on your phone, mark up a chapter on a tablet, or rearrange a whole book on Windows.</strong><br>
-  LUMEN works with local PDFs, without an account. Floating tools keep the page in place as you edit.
+  <strong>Made specifically for students who want to study from PDFs without the clutter.</strong><br>
+  Read a chapter, highlight key ideas, annotate diagrams and bookmark pages for revision.<br>
+  The tools float over the page when you need them, so you never lose your place.
 </p>
 
 <p align="center">
@@ -85,7 +86,11 @@ cd LUMEN-PDF
 | [`windows/`](windows/README.md#build-and-verify) | Rust on Windows x64, pinned PDFium included | `cargo build --release --locked --bin LumenPDF` |
 | [`android/`](android/README.md#development) | JDK 17, Android SDK 35, Gradle 8.9 | `gradle :app:assembleDebug` |
 
-The [Windows checks](windows/TESTING.md) cover document operations and glass rendering. The [Android test notes](android/TESTING.md) describe emulator coverage and what still needs physical devices.
+## Testing and thanks
+
+Special thanks to my friend for handling the hands-on Android testing and bug reports on a **vivo Y39 running Android 15**.
+
+The [Android testing notes](android/TESTING.md) also cover phone and tablet layouts on the Android 15 emulator. The [Windows checks](windows/TESTING.md) cover PDF editing and glass rendering.
 
 ---
 
