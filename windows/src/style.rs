@@ -64,6 +64,10 @@ impl Theme {
         }
     }
     pub fn pane(&self, p: &Painter, r: Rect, rad: u8) {
+        #[cfg(target_os = "linux")]
+        if self.glass && !self.opaque {
+            crate::kwin::pane(r, rad);
+        }
         let col = if self.dark { rgb(0x21232c) } else { C::WHITE };
         let o = if self.opaque {
             255

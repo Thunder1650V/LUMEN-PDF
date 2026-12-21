@@ -121,7 +121,13 @@ impl App {
                 switch(ui,"Refract the live desktop",&mut prefs.live_desktop,t.accent);
                 ui.strong(crate::glass::status());
                 #[cfg(target_os="linux")]
-                ui.weak("Glass follows the page beneath the tools. Your desktop stays private.");
+                {
+                    switch(ui,"Live desktop refraction (KDE Plasma)",&mut prefs.kwin_glass,t.accent);
+                    if prefs.kwin_glass {
+                        ui.weak(crate::kwin::status(prefs));
+                        ui.weak("Windows behind LUMEN may be visible in screen shares.");
+                    }
+                }
                 #[cfg(windows)]
                 ui.weak("Uses an in-memory sample behind Lumen. Background windows may appear in screen shares. Turn off for Windows blur only.");
             }

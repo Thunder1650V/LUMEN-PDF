@@ -4,6 +4,9 @@ mod app;
 mod caption;
 mod ffi;
 mod glass;
+#[cfg(target_os = "linux")]
+#[path = "../../linux/src/kwin.rs"]
+mod kwin;
 mod icons;
 #[cfg(windows)]
 mod live;
@@ -64,7 +67,7 @@ fn main() {
         .with_transparent(true)
         .with_resizable(true);
     #[cfg(target_os = "linux")]
-    { viewport = viewport.with_app_id("io.github.Thunder1650V.LumenPDF").with_transparent(false); }
+    { viewport = viewport.with_app_id("io.github.Thunder1650V.LumenPDF").with_transparent(kwin::candidate()); }
     if let Ok(icon) = eframe::icon_data::from_png_bytes(include_bytes!("../assets/lumen.png")) {
         viewport = viewport.with_icon(icon);
     }

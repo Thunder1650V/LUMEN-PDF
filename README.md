@@ -11,12 +11,12 @@
 <p align="center">
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe"><img src="docs/images/setup.svg" width="24%" alt="Download Windows x64 installer"></a>
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip"><img src="docs/images/portable.svg" width="24%" alt="Download Windows x64 portable ZIP"></a>
-  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.1.0"><img src="docs/images/linux.svg" width="24%" alt="Linux preview downloads for Debian, Fedora and Arch"></a>
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.2.0"><img src="docs/images/linux.svg" width="24%" alt="Linux preview downloads for Debian, Fedora and Arch"></a>
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Android.apk"><img src="docs/images/android.svg" width="24%" alt="Download Android APK for phones and tablets"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/latest">Release notes</a> &nbsp; · &nbsp;
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases">Release notes</a> &nbsp; · &nbsp;
   <a href="#android">Android</a> &nbsp; · &nbsp;
   <a href="#windows">Windows</a> &nbsp; · &nbsp;
   <a href="#linux">Linux</a> &nbsp; · &nbsp;
@@ -30,7 +30,7 @@
 | Device | Get LUMEN | First launch |
 | :--- | :--- | :--- |
 | **Windows x64** · 0.10.3 | [Installer](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe) or [portable ZIP](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip) | Accept the suggested performance mode or pick your own. For portable use, extract the entire ZIP and open `LumenPDF.exe`. |
-| **Linux x86-64** · 0.1.0 preview | [DEB, RPM, Arch and portable](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.1.0) | Follow the [Linux install guide](linux/README.md#install) and open **Field guide**. |
+| **Linux x86-64** · 0.2.0 preview | [DEB, RPM, Arch and portable](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.2.0) | Follow the [Linux install guide](linux/README.md#install) and open **Field guide**. |
 | **Android 8+** · 0.3.0 preview | [Phone and tablet APK](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Android.apk) | Install the APK and open **Alpine Atlas** in the library. The same app adapts to both screen sizes. |
 
 Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The Android preview uses a test signing certificate. [Check Windows and Android hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/SHA256SUMS.txt) before installing. For your first edit, try a copy of [Alpine Atlas](android/app/src/main/assets/Alpine%20Atlas.pdf).
@@ -38,10 +38,12 @@ Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The A
 ## Android
 
 <p align="center">
-  <a href="docs/images/phone.png"><img src="docs/images/phone.png" width="22%" alt="Phone with an open annotation dock, highlighted text and zoom controls"></a>
+  <a href="docs/images/phone.png"><img src="docs/images/phone.png" width="23%" alt="Phone highlighting the first sentence of Alpine light with the dock collapsed"></a>
   &nbsp;
-  <a href="docs/images/tablet.png"><img src="docs/images/tablet.png" width="72%" alt="Tablet showing Alpine Atlas between page thumbnails and a notes panel"></a>
+  <a href="docs/images/tablet.png"><img src="docs/images/tablet.png" width="70%" alt="Tablet showing a highlighted passage, thumbnails, drawing tools and the notes list"></a>
 </p>
+
+<p align="center"><em>Phone and tablet · The same PDF at two screen sizes. Select a screenshot to see it at full resolution.</em></p>
 
 **Pull the edge arrow inward.** A floating dock opens over the page. Highlight a sentence, sketch in the margin, or tap the colour ring to mix a shade. While drawing, use two fingers to move the page.
 
@@ -49,15 +51,45 @@ Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The A
 
 **Take the edits with you.** Choose **More → Save a copy** to write a new PDF. Share and Print include your latest changes. Export before uninstalling or clearing the app's data.
 
-[Landscape view](docs/images/landscape.png) &nbsp; · &nbsp; [Text editor](docs/images/text.png) &nbsp; · &nbsp; [Photo crop](docs/images/crop.png) &nbsp; · &nbsp; [Android guide](android/README.md)
+<details>
+<summary><strong>Explore Android tools</strong> · Text formatting, custom colours and photo cropping</summary>
+
+<p align="center">
+  <a href="docs/images/text.png"><img src="docs/images/text.png" width="29%" alt="Edit text with typeface, size, italic and underline controls"></a>
+  &nbsp;
+  <a href="docs/images/colour.png"><img src="docs/images/colour.png" width="29%" alt="Select a colour on the wheel or adjust brightness"></a>
+  &nbsp;
+  <a href="docs/images/crop.png"><img src="docs/images/crop.png" width="29%" alt="Crop an illustration using the alignment grid and edge handles"></a>
+</p>
+
+</details>
+
+<p align="center">
+  <a href="docs/images/landscape.png"><img src="docs/images/landscape.png" width="75%" alt="Landscape phone with a wide page and compact two-column tool dock"></a>
+</p>
+
+[Tablet outline](docs/images/tablet-outline.png) &nbsp; · &nbsp; [Android guide](android/README.md)
 
 ## Windows
 
 <p align="center">
-  <a href="docs/images/windows.png"><img src="docs/images/windows.png" width="50%" alt="Windows reader in Lite mode with thumbnails, pen tools and page navigation"></a>
+  <a href="docs/images/windows.png"><img src="docs/images/windows.png" width="53%" alt="Windows light theme with thumbnails and the highlighter selected at 122% zoom"></a>
   &nbsp;
-  <a href="docs/images/print.png"><img src="docs/images/print.png" width="45%" alt="Windows print preview with pages 1 and 3 selected"></a>
+  <a href="docs/images/print.png"><img src="docs/images/print.png" width="43%" alt="Windows print preview showing custom pages 3, 5 and 7 with annotations included"></a>
 </p>
+
+<p align="center"><em>Mark up a chapter, then preview the pages you want to print.</em></p>
+
+<details>
+<summary><strong>Navigate a long document</strong> · Outline and command palette</summary>
+
+<p align="center">
+  <a href="docs/images/windows-outline.png"><img src="docs/images/windows-outline.png" width="48%" alt="Jump to Above the treeline from the outline in dark mode"></a>
+  &nbsp;
+  <a href="docs/images/windows-commands.png"><img src="docs/images/windows-commands.png" width="48%" alt="Search commands and see keyboard shortcuts"></a>
+</p>
+
+</details>
 
 | When you want to… | Try this |
 | :--- | :--- |
@@ -72,17 +104,39 @@ Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The A
 ## Linux
 
 <p align="center">
-  <a href="docs/images/linux-library.png"><img src="docs/images/linux-library.png" width="49%" alt="LUMEN library on Linux"></a>
-  <a href="docs/images/linux-reader.png"><img src="docs/images/linux-reader.png" width="46%" alt="Alpine Atlas on Wayland with a floating annotation toolbar"></a>
+  <a href="docs/images/linux-kwin.png"><img src="docs/images/linux-kwin.png" width="88%" alt="LUMEN PDF on KDE Plasma with translucent controls around an opaque reading canvas"></a>
 </p>
 
-The Linux preview shares the Windows reader and editor. Open PDFs in tabs, mark up a chapter and export your notes. Choose **Full** for animated glass over the page or **Eco** for a smaller cache. The Linux version leaves the desktop behind the window private.
+**New in 0.2.0 · Live desktop glass on KDE Plasma 6.6**
 
-[Installation and checksums](linux/README.md#install) &nbsp; · &nbsp; [Arch recipe](linux/packaging/aur/PKGBUILD) &nbsp; · &nbsp; [Testing notes](linux/TESTING.md)
+Move a window behind LUMEN and its colours bend around the edges of the sidebar, toolbar and page controls. The PDF stays sharp. Desktop glass is off by default.
+
+On Plasma Wayland, install the [optional KWin effect](linux/kwin/README.md) and enable **LUMEN Glass** in KDE Desktop Effects. In LUMEN, choose **Full → Liquid Glass** and turn on **Live desktop refraction**. Lite and Eco keep solid controls.
+
+The viewer also works on other Wayland and X11 desktops. Open PDFs in tabs, mark up a chapter and export your notes.
+
+<details>
+<summary><strong>Explore the Linux viewer</strong> · Library, highlights, page organizer and printing</summary>
+
+<p align="center">
+  <a href="docs/images/linux-library.png"><img src="docs/images/linux-library.png" width="48%" alt="Linux reader library with a recent document and the field guide"></a>
+  &nbsp;
+  <a href="docs/images/linux-reader.png"><img src="docs/images/linux-reader.png" width="48%" alt="A highlight on page 3 alongside the matching passage in the sidebar"></a>
+</p>
+
+<p align="center">
+  <a href="docs/images/linux-organize.png"><img src="docs/images/linux-organize.png" width="48%" alt="Organize pages with ranges, rotation and extraction"></a>
+  &nbsp;
+  <a href="docs/images/linux-print.png"><img src="docs/images/linux-print.png" width="48%" alt="Select paper, colour and annotations before opening the Linux system print dialog"></a>
+</p>
+
+</details>
+
+[Download 0.2.0](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.2.0) &nbsp; · &nbsp; [Install and verify](linux/README.md#install) &nbsp; · &nbsp; [Arch recipe](linux/packaging/aur/PKGBUILD) &nbsp; · &nbsp; [Testing notes](linux/TESTING.md)
 
 ## Glass and performance
 
-**Full** lets the edges of the controls bend the view underneath. On Android, the glass follows the page. On Windows, it can also show the live desktop around the reading area. Choose **Solid** before screen sharing to hide the desktop behind the controls.
+**Full** lets the edges of the controls bend the view underneath. On Android, the glass follows the page. On Windows and supported KDE Plasma systems, it can also show the live desktop around the reading area. Choose **Solid** before screen sharing to hide the desktop behind the controls.
 
 **Lite** keeps smooth scrolling and switches to solid controls. **Eco** reduces memory use further. The Windows installer weighs CPU, RAM, GPU type and dedicated video memory when recommending a mode. Change it later in **Settings → Performance**.
 
@@ -104,7 +158,9 @@ cd LUMEN-PDF
 
 ## Testing
 
-The [Android testing notes](android/TESTING.md) cover a **vivo Y39 running Android 15** and phone and tablet layouts on the Android 15 emulator. The [Windows checks](windows/TESTING.md) cover PDF editing and glass rendering.
+The [Android testing notes](android/TESTING.md) cover a **vivo Y39 running Android 15** and phone and tablet layouts on the Android 15 emulator. The [Windows checks](windows/TESTING.md) cover PDF editing and glass rendering. The [Linux testing notes](linux/TESTING.md) cover the packages and live refraction in a virtual Plasma session. Physical GPU performance is still unverified.
+
+Screenshots were captured on Windows, on Android 15 emulator profiles, and in Linux X11 and Wayland sessions using sample documents.
 
 ## Credits
 

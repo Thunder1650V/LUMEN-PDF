@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Name": "LUMEN Glass",
+        "Description": "Live refraction behind LUMEN PDF controls",
+        "License": "GPL-2.0-or-later",
+        "Version": "0.2.0",
+        "EnabledByDefault": false,
+        "Category": "Appearance"
+    },
+    "X-KDE-Ordering": 74
+}

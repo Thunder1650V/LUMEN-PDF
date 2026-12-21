@@ -1,5 +1,18 @@
 # Linux preview verification
 
+## 0.2.0 desktop glass preview
+
+- Installed the viewer and separate effect DEBs together on an isolated Ubuntu 26.04.1 system. KWin 6.6.7 ran with a virtual 1440 × 960 Wayland output and Mesa llvmpipe. The installed effect activated in Full with explicit consent. It stayed inactive in Lite and Eco. Unloading it and reopening the viewer without it both left the viewer running.
+- With a stationary viewer and moving coloured stripes behind it, an instrumented test build compared the compositor before and after the lens pass. All nine sampled frames had changes at the toolbar rim and zero differences in a central 110 × 2 strip and a separate 840 × 555 reading region. Frame capture was confined to the test build. The production effect has no capture code.
+- Over a three-second idle sample per mode, the installed viewer and compositor each accumulated zero additional CPU ticks at 100 ticks per second. This short virtual test cannot establish physical GPU cost, power usage, frame pacing under load, multi-monitor behaviour or battery life.
+- Passed 10 Linux unit tests, 8 Windows unit tests and the Linux PDF verification suite. Extracted the RPM, Arch and portable packages, checked the viewer binaries against the tested build and ran each version command. The new RPM and Arch packages still need native distribution install tests.
+
+### Repeat the visual check
+
+Open the sample guide and enable [LUMEN Glass](kwin/README.md). Put a moving striped window behind the toolbar and leave the pointer outside LUMEN. Verify that the stripes bend only around the rim and the PDF stays sharp. Move and resize LUMEN, switch between Full and Eco, then turn off the desktop effect while reading. The background should return to opaque. Re-enable the effect and toggle the setting in LUMEN to reconnect.
+
+## 0.1.0 preview
+
 All checks below used isolated Linux environments in WSL 2 on x86-64. The graphical sessions used virtual displays and software rendering.
 
 | Environment | Result |

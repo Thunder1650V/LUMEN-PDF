@@ -1,5 +1,5 @@
 Name:           lumen-pdf
-Version:        0.1.0
+Version:        0.2.0
 Release:        1
 Summary:        Read, highlight and annotate PDF documents
 License:        MIT
