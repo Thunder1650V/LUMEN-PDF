@@ -1,0 +1,8 @@
+{
+  "uuid": "lumen-glass@thunder1650v.github.io",
+  "name": "LUMEN Glass",
+  "description": "Live desktop refraction behind the controls of LUMEN PDF in Full mode.",
+  "shell-version": ["50"],
+  "version": 1,
+  "url": "https://github.com/Thunder1650V/LUMEN-PDF"
+}

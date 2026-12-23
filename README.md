@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe"><img src="docs/images/setup.svg" width="24%" alt="Download Windows x64 installer"></a>
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip"><img src="docs/images/portable.svg" width="24%" alt="Download Windows x64 portable ZIP"></a>
-  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.2.0"><img src="docs/images/linux.svg" width="24%" alt="Linux preview downloads for Debian, Fedora and Arch"></a>
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0"><img src="docs/images/linux.svg" width="24%" alt="Linux preview downloads for Debian, Fedora and Arch"></a>
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Android.apk"><img src="docs/images/android.svg" width="24%" alt="Download Android APK for phones and tablets"></a>
 </p>
 
@@ -30,7 +30,7 @@
 | Device | Get LUMEN | First launch |
 | :--- | :--- | :--- |
 | **Windows x64** · 0.10.3 | [Installer](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe) or [portable ZIP](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip) | Accept the suggested performance mode or pick your own. For portable use, extract the entire ZIP and open `LumenPDF.exe`. |
-| **Linux x86-64** · 0.2.0 preview | [DEB, RPM, Arch and portable](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.2.0) | Follow the [Linux install guide](linux/README.md#install) and open **Field guide**. |
+| **Linux x86-64** · 0.3.0 preview | [DEB, RPM, Arch and portable](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0) | Follow the [Linux install guide](linux/README.md#install) and open **Field guide**. |
 | **Android 8+** · 0.3.0 preview | [Phone and tablet APK](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Android.apk) | Install the APK and open **Alpine Atlas** in the library. The same app adapts to both screen sizes. |
 
 Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The Android preview uses a test signing certificate. [Check Windows and Android hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/SHA256SUMS.txt) before installing. For your first edit, try a copy of [Alpine Atlas](android/app/src/main/assets/Alpine%20Atlas.pdf).
@@ -103,20 +103,32 @@ Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The A
 
 ## Linux
 
-<p align="center">
-  <a href="docs/images/linux-kwin.png"><img src="docs/images/linux-kwin.png" width="88%" alt="LUMEN PDF on KDE Plasma with translucent controls around an opaque reading canvas"></a>
-</p>
+**Live desktop glass on Wayland**
 
-**New in 0.2.0 · Live desktop glass on KDE Plasma 6.6**
+| GNOME Shell 50 &nbsp; · &nbsp; Light | Hyprland 0.53.3 &nbsp; · &nbsp; Dark |
+| :---: | :---: |
+| [![Alpine Atlas open at Above the treeline with the sunset backdrop visible through the GNOME sidebar](docs/images/linux-gnome.png)](docs/images/linux-gnome.png) | [![Reading the ridges with blue waves passing behind the Hyprland toolbar and page controls](docs/images/linux-hyprland.png)](docs/images/linux-hyprland.png) |
+
+*Open either screenshot at full size. Both show the same [Alpine Atlas](android/app/src/main/assets/Alpine%20Atlas.pdf) sample in LUMEN 0.3.0.*
 
 Move a window behind LUMEN and its colours bend around the edges of the sidebar, toolbar and page controls. The PDF stays sharp. Desktop glass is off by default.
 
-On Plasma Wayland, install the [optional KWin effect](linux/kwin/README.md) and enable **LUMEN Glass** in KDE Desktop Effects. In LUMEN, choose **Full → Liquid Glass** and turn on **Live desktop refraction**. Lite and Eco keep solid controls.
+| Wayland desktop | Optional add-on | Viewer |
+| --- | --- | --- |
+| KDE Plasma 6.6 | [KWin effect](linux/kwin/README.md) | 0.2.0 and newer |
+| GNOME Shell 50 | [GNOME extension](linux/gnome/README.md) | 0.3.0 |
+| Hyprland 0.53.3 | [Native plugin](linux/hyprland/README.md) | 0.3.0 |
+
+Enable the matching add-on, choose **Full → Liquid Glass** and turn on **Live desktop refraction**. Consent is saved separately for each desktop. Lite and Eco keep solid controls.
 
 The viewer also works on other Wayland and X11 desktops. Open PDFs in tabs, mark up a chapter and export your notes.
 
 <details>
-<summary><strong>Explore the Linux viewer</strong> · Library, highlights, page organizer and printing</summary>
+<summary><strong>Explore the Linux viewer</strong> · KDE Plasma, library, highlights, page organizer and printing</summary>
+
+<p align="center">
+  <a href="docs/images/linux-kwin.png"><img src="docs/images/linux-kwin.png" width="88%" alt="LUMEN PDF on KDE Plasma with translucent controls around an opaque reading canvas"></a>
+</p>
 
 <p align="center">
   <a href="docs/images/linux-library.png"><img src="docs/images/linux-library.png" width="48%" alt="Linux reader library with a recent document and the field guide"></a>
@@ -132,11 +144,11 @@ The viewer also works on other Wayland and X11 desktops. Open PDFs in tabs, mark
 
 </details>
 
-[Download 0.2.0](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.2.0) &nbsp; · &nbsp; [Install and verify](linux/README.md#install) &nbsp; · &nbsp; [Arch recipe](linux/packaging/aur/PKGBUILD) &nbsp; · &nbsp; [Testing notes](linux/TESTING.md)
+[Download 0.3.0](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0) &nbsp; · &nbsp; [Install and verify](linux/README.md#install) &nbsp; · &nbsp; [Arch recipe](linux/packaging/aur/PKGBUILD) &nbsp; · &nbsp; [Testing notes](linux/TESTING.md)
 
 ## Glass and performance
 
-**Full** lets the edges of the controls bend the view underneath. On Android, the glass follows the page. On Windows and supported KDE Plasma systems, it can also show the live desktop around the reading area. Choose **Solid** before screen sharing to hide the desktop behind the controls.
+**Full** lets the edges of the controls bend the view underneath. On Android, the glass follows the page. On Windows and supported Linux desktops, it can also show the live desktop around the reading area. Choose **Solid** before screen sharing to hide the desktop behind the controls.
 
 **Lite** keeps smooth scrolling and switches to solid controls. **Eco** reduces memory use further. The Windows installer weighs CPU, RAM, GPU type and dedicated video memory when recommending a mode. Change it later in **Settings → Performance**.
 
@@ -158,7 +170,7 @@ cd LUMEN-PDF
 
 ## Testing
 
-The [Android testing notes](android/TESTING.md) cover a **vivo Y39 running Android 15** and phone and tablet layouts on the Android 15 emulator. The [Windows checks](windows/TESTING.md) cover PDF editing and glass rendering. The [Linux testing notes](linux/TESTING.md) cover the packages and live refraction in a virtual Plasma session. Physical GPU performance is still unverified.
+The [Android testing notes](android/TESTING.md) cover a **vivo Y39 running Android 15** and phone and tablet layouts on the Android 15 emulator. The [Windows checks](windows/TESTING.md) cover PDF editing and glass rendering. The [Linux testing notes](linux/TESTING.md) cover the packages and live refraction on virtual GNOME Shell and Plasma displays and in a nested Hyprland session. Physical GPU performance is still unverified.
 
 Screenshots were captured on Windows, on Android 15 emulator profiles, and in Linux X11 and Wayland sessions using sample documents.
 

@@ -21,6 +21,10 @@ pub struct Prefs {
     pub live_desktop: bool,
     #[cfg(target_os = "linux")]
     pub kwin_glass: bool,
+    #[cfg(target_os = "linux")]
+    pub gnome_glass: bool,
+    #[cfg(target_os = "linux")]
+    pub hyprland_glass: bool,
     pub refraction: f32,
     pub finish: usize,
     pub accent: [u8; 3],
@@ -104,6 +108,10 @@ impl Default for Prefs {
             live_desktop: true,
             #[cfg(target_os = "linux")]
             kwin_glass: false,
+            #[cfg(target_os = "linux")]
+            gnome_glass: false,
+            #[cfg(target_os = "linux")]
+            hyprland_glass: false,
             refraction: 14.,
             finish: 0,
             accent: [5, 102, 211],

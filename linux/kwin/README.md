@@ -1,6 +1,6 @@
 # LUMEN Glass for KDE Plasma
 
-This optional desktop effect works with **LUMEN PDF 0.2.0**, **KWin 6.6.x**, a Plasma Wayland session and OpenGL compositing. It is off by default. The PDF stays on its own opaque canvas. A separate page effect handles the annotation bar over the document.
+This optional desktop effect works with **LUMEN PDF 0.2.0 or 0.3.0**, **KWin 6.6.x**, a Plasma Wayland session and OpenGL compositing. It is off by default. The PDF stays on its own opaque canvas. A separate page effect handles the annotation bar over the document.
 
 ## Enable desktop refraction
 
@@ -16,7 +16,7 @@ Anything behind the translucent areas may be visible when sharing a screen. Turn
 The optional DEB was built with Ubuntu's `libkwin6` version `4:6.6.7-0ubuntu0.1`. Check `dpkg-query -W libkwin6` first. If it differs, use the source build with your matching 6.6 development packages. Don't downgrade KWin for the effect.
 
 ```bash
-sudo apt install ./lumen-pdf_0.2.0-1_amd64.deb ./lumen-glass-kwin_0.2.0-1_amd64.deb
+sudo apt install ./lumen-pdf_0.3.0-1_amd64.deb ./lumen-glass-kwin_0.2.0-1_amd64.deb
 ```
 
 Disable LUMEN Glass in Desktop Effects before removing the add-on with `sudo apt remove lumen-glass-kwin`.

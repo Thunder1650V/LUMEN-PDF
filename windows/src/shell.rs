@@ -868,7 +868,7 @@ impl eframe::App for App {
         self.keys(c);
         #[cfg(target_os = "linux")]
         {
-            self.theme.opaque = !crate::kwin::begin(c, &self.pref);
+            self.theme.opaque = !crate::desktop_glass::begin(c, &self.pref);
         }
         crate::glass::begin(
             c,
@@ -932,7 +932,7 @@ impl eframe::App for App {
             }
         });
         #[cfg(target_os = "linux")]
-        crate::kwin::end(c, &self.pref);
+        crate::desktop_glass::end(c, &self.pref);
         self.sheets(c);
         self.cache();
         if self.check_ui && !self.optical_active() {

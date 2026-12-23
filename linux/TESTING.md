@@ -1,5 +1,16 @@
 # Linux preview verification
 
+## 0.3.0 GNOME and Hyprland preview
+
+The Linux viewer passed 11 unit tests and its PDF verification suite. The shared Windows code passed 8 tests. The DEB installed on Ubuntu 26.04.1. The RPM, Arch and portable archives contained the same executable and reported version 0.3.0. Native Fedora and Arch installs remain untested for this version.
+
+Tested on a virtual GNOME Shell 50.1 display and nested Hyprland 0.53.3 with the Ubuntu compositor ABI. Both used Wayland and software rendering. Hyprland ran under a virtual KWin output with the WSL virtual graphics device. The tests used a 1440 × 960 output and an 1120 × 720 LUMEN window.
+
+- A moving GTK test window drew alternating orange and blue stripes behind the viewer. Six captures per desktop showed displaced stripe boundaries at the rim. The six central rows in the sampled toolbar column matched the unobstructed background. A 360 × 430 document sample stayed identical across all frames. GNOME captures used a test-only shell screenshot helper. Neither shipped add-on records the screen.
+- On both desktops only Full connected. Lite and Eco stayed disconnected even with the opt-in set. Unloading each add-on disconnected the viewer without closing the PDF. The Hyprland plugin also loaded from configuration and survived window resizing.
+- With the same document and a background update every 350 ms, three-second CPU samples were taken with glass off and then on. Process counters had 10 ms resolution. LUMEN itself accumulated zero additional ticks in the final idle and motion samples. GNOME Shell used 210 ms with glass off and 250 ms with it on during motion. Nested Hyprland used 2180 ms and 1610 ms respectively. The nested environment varied significantly between runs. These are short observations, not a speedup claim or a hardware GPU benchmark.
+- Dedicated GPU time, high-refresh scrolling, multi-monitor scaling and physical battery usage remain unverified. Recheck on real hardware before enabling by default.
+
 ## 0.2.0 desktop glass preview
 
 - Installed the viewer and separate effect DEBs together on an isolated Ubuntu 26.04.1 system. KWin 6.6.7 ran with a virtual 1440 × 960 Wayland output and Mesa llvmpipe. The installed effect activated in Full with explicit consent. It stayed inactive in Lite and Eco. Unloading it and reopening the viewer without it both left the viewer running.

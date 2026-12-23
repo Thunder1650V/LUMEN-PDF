@@ -1,4 +1,4 @@
-//! KDE desktop glass. Only rounded rectangles and optical strength cross the socket.
+//! Optional compositor effects. Only rounded rectangles and optical strength cross the socket.
 use crate::app::Prefs;
 use eframe::egui::{Context, Rect};
 use std::{
@@ -6,19 +6,81 @@ use std::{
     path::PathBuf, sync::mpsc, sync::OnceLock, thread, time::Duration,
 };
 
-pub fn candidate() -> bool {
-    static KDE: OnceLock<bool> = OnceLock::new();
-    *KDE.get_or_init(|| {
-        env::var("XDG_CURRENT_DESKTOP")
-            .unwrap_or_default()
-            .split(':')
-            .any(|s| s.eq_ignore_ascii_case("KDE"))
-            || env::var_os("KDE_FULL_SESSION").is_some()
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+enum Desktop {
+    Kde,
+    Gnome,
+    Hyprland,
+    Other,
+}
+
+impl Desktop {
+    fn detect(names: &str, kde: bool, hypr: bool) -> Self {
+        for name in names.split(':') {
+            if name.eq_ignore_ascii_case("Hyprland") {
+                return Self::Hyprland;
+            }
+            if name.eq_ignore_ascii_case("GNOME") {
+                return Self::Gnome;
+            }
+            if name.eq_ignore_ascii_case("KDE") {
+                return Self::Kde;
+            }
+        }
+        if names.is_empty() && hypr {
+            Self::Hyprland
+        } else if names.is_empty() && kde {
+            Self::Kde
+        } else {
+            Self::Other
+        }
+    }
+
+    fn socket(self) -> &'static str {
+        match self {
+            Self::Kde => "lumen-pdf-kwin-v1",
+            Self::Gnome => "lumen-pdf-gnome-v1",
+            Self::Hyprland => "lumen-pdf-hyprland-v1",
+            Self::Other => "",
+        }
+    }
+
+    fn opted_in(self, p: &Prefs) -> bool {
+        match self {
+            Self::Kde => p.kwin_glass,
+            Self::Gnome => p.gnome_glass,
+            Self::Hyprland => p.hyprland_glass,
+            Self::Other => false,
+        }
+    }
+
+    fn enabled(self, p: &Prefs) -> bool {
+        self.opted_in(p) && !p.reduced_graphics() && p.material == 0 && p.refraction > 0.
+    }
+}
+
+fn desktop() -> Desktop {
+    static DESKTOP: OnceLock<Desktop> = OnceLock::new();
+    *DESKTOP.get_or_init(|| {
+        Desktop::detect(
+            &env::var("XDG_CURRENT_DESKTOP").unwrap_or_default(),
+            env::var_os("KDE_FULL_SESSION").is_some(),
+            env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some(),
+        )
     })
 }
 
-fn enabled(p: &Prefs) -> bool {
-    p.kwin_glass && !p.reduced_graphics() && p.material == 0 && p.refraction > 0.
+pub fn candidate() -> bool {
+    desktop() != Desktop::Other
+}
+
+pub fn setting(p: &mut Prefs) -> Option<(&'static str, &mut bool)> {
+    match desktop() {
+        Desktop::Kde => Some(("Live desktop refraction (KDE Plasma)", &mut p.kwin_glass)),
+        Desktop::Gnome => Some(("Live desktop refraction (GNOME)", &mut p.gnome_glass)),
+        Desktop::Hyprland => Some(("Live desktop refraction (Hyprland)", &mut p.hyprland_glass)),
+        Desktop::Other => None,
+    }
 }
 
 #[derive(Default, PartialEq, serde::Serialize)]
@@ -51,14 +113,14 @@ fn connect(ctx: Context) -> mpsc::Receiver<Option<Link>> {
     // Never wait on the compositor on the UI thread. A blocked read sleeps until
     // the effect unloads, the socket breaks or Link is dropped on a mode change.
     let _ = thread::Builder::new()
-        .name("kwin-glass".into())
+        .name("desktop-glass".into())
         .spawn(move || {
             let open = || -> Option<UnixStream> {
                 let dir = PathBuf::from(env::var_os("XDG_RUNTIME_DIR")?);
                 if !dir.is_absolute() {
                     return None;
                 }
-                let mut socket = UnixStream::connect(dir.join("lumen-pdf-kwin-v1")).ok()?;
+                let mut socket = UnixStream::connect(dir.join(desktop().socket())).ok()?;
                 socket.set_read_timeout(Some(Duration::from_secs(3))).ok()?;
                 let mut ack = [0; 3];
                 socket.read_exact(&mut ack).ok()?;
@@ -83,7 +145,7 @@ fn connect(ctx: Context) -> mpsc::Receiver<Option<Link>> {
 
 pub fn begin(ctx: &Context, p: &Prefs) -> bool {
     SESSION.with_borrow_mut(|s| {
-        if !enabled(p) || !candidate() {
+        if !desktop().enabled(p) {
             if s.events.is_some() || s.failed {
                 *s = Session::default();
             }
@@ -157,9 +219,6 @@ pub fn end(ctx: &Context, p: &Prefs) {
 }
 
 pub fn status(p: &Prefs) -> &'static str {
-    if !candidate() {
-        return "Requires KDE Plasma and the LUMEN KWin effect.";
-    }
     if p.reduced_graphics() {
         return "Choose Full to use live glass.";
     }
@@ -168,11 +227,22 @@ pub fn status(p: &Prefs) -> &'static str {
     }
     SESSION.with_borrow(|s| {
         if s.failed {
-            "Enable LUMEN Glass in KDE Desktop Effects, then toggle here to retry."
+            match desktop() {
+                Desktop::Kde => {
+                    "Enable LUMEN Glass in KDE Desktop Effects, then toggle here to retry."
+                }
+                Desktop::Gnome => {
+                    "Enable the LUMEN Glass GNOME extension, then toggle here to retry."
+                }
+                Desktop::Hyprland => {
+                    "Load the LUMEN Glass Hyprland plugin, then toggle here to retry."
+                }
+                Desktop::Other => "Desktop glass unavailable.",
+            }
         } else if s.link.is_some() {
-            "Live via KWin · desktop stays in the compositor"
+            "Live · desktop pixels stay in the compositor"
         } else {
-            "Connecting to KWin…"
+            "Connecting to the compositor…"
         }
     })
 }
@@ -219,22 +289,48 @@ mod tests {
     }
 
     #[test]
+    fn desktops_do_not_share_permission_or_sockets() {
+        use Desktop::*;
+        assert_eq!(Desktop::detect("ubuntu:GNOME", false, false), Gnome);
+        assert_eq!(Desktop::detect("Hyprland", false, false), Hyprland);
+        assert_eq!(Desktop::detect("KDE", false, false), Kde);
+        assert_eq!(Desktop::detect("XFCE", true, true), Other);
+        let mut p: Prefs = serde_json::from_str(r#"{"kwin_glass":true}"#).unwrap();
+        p.performance = FULL;
+        p.material = 0;
+        for d in [Gnome, Hyprland] {
+            assert!(!d.enabled(&p));
+            assert_ne!(d.socket(), Kde.socket());
+            p.gnome_glass = d == Gnome;
+            p.hyprland_glass = d == Hyprland;
+            assert!(d.enabled(&p));
+            for mode in [LITE, ECO] {
+                p.launch_mode = Some(mode);
+                assert!(!d.enabled(&p));
+            }
+            p.launch_mode = None;
+        }
+        assert_ne!(Gnome.socket(), Hyprland.socket());
+        assert!(!Other.enabled(&p));
+    }
+
+    #[test]
     fn existing_settings_do_not_authorize_desktop_glass() {
         let mut p: Prefs = serde_json::from_str(r#"{"live_desktop":true}"#).unwrap();
         p.performance = FULL;
         p.material = 0;
-        assert!(!enabled(&p));
+        assert!(!Desktop::Kde.enabled(&p));
         p.kwin_glass = true;
-        assert!(enabled(&p));
+        assert!(Desktop::Kde.enabled(&p));
         for mode in [LITE, ECO] {
             p.launch_mode = Some(mode);
-            assert!(!enabled(&p));
+            assert!(!Desktop::Kde.enabled(&p));
         }
         p.launch_mode = None;
         p.material = 3;
-        assert!(!enabled(&p));
+        assert!(!Desktop::Kde.enabled(&p));
         p.material = 0;
         p.refraction = 0.;
-        assert!(!enabled(&p));
+        assert!(!Desktop::Kde.enabled(&p));
     }
 }

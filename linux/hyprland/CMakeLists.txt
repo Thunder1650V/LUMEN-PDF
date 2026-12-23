@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+cmake_minimum_required(VERSION 3.22)
+project(lumen_glass LANGUAGES CXX)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(HYPR REQUIRED IMPORTED_TARGET hyprland=0.53.3 json-c glesv2)
+add_library(lumen-glass MODULE plugin.cpp)
+set_target_properties(lumen-glass PROPERTIES PREFIX "")
+target_compile_features(lumen-glass PRIVATE cxx_std_23)
+target_compile_definitions(lumen-glass PRIVATE WLR_USE_UNSTABLE)
+target_link_libraries(lumen-glass PRIVATE PkgConfig::HYPR)

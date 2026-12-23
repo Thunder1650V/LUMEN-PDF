@@ -1,6 +1,6 @@
 # Licensing and credits
 
-The optional [KWin effect](linux/kwin/) is distributed separately under [GPL-2.0-or-later](linux/kwin/COPYING). The Windows and Linux desktop application code uses the [MIT license](windows/LICENSE). The Android application and original artwork have no separate permission grant in this release. Their authors retain their rights. Third-party materials keep their own terms.
+The optional [KWin effect](linux/kwin/), [GNOME Shell extension](linux/gnome/) and [Hyprland plugin](linux/hyprland/) are separate GPL-2.0-or-later components. See [COPYING](linux/kwin/COPYING). The Windows and Linux desktop application code uses the [MIT license](windows/LICENSE). The Android application and original artwork have no separate permission grant in this release. Their authors retain their rights. Third-party materials keep their own terms.
 
 ## Rendering and editing
 

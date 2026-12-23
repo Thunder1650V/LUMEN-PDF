@@ -1,6 +1,6 @@
 # Maintainer: Thunder1650V <168309202+Thunder1650V@users.noreply.github.com>
 pkgname=lumen-pdf-bin
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Read, highlight and annotate PDF documents'
 arch=('x86_64')

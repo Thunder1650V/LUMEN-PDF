@@ -121,10 +121,10 @@ impl App {
                 switch(ui,"Refract the live desktop",&mut prefs.live_desktop,t.accent);
                 ui.strong(crate::glass::status());
                 #[cfg(target_os="linux")]
-                {
-                    switch(ui,"Live desktop refraction (KDE Plasma)",&mut prefs.kwin_glass,t.accent);
-                    if prefs.kwin_glass {
-                        ui.weak(crate::kwin::status(prefs));
+                if let Some((label, active)) = crate::desktop_glass::setting(prefs) {
+                    switch(ui, label, active, t.accent);
+                    if *active {
+                        ui.weak(crate::desktop_glass::status(prefs));
                         ui.weak("Windows behind LUMEN may be visible in screen shares.");
                     }
                 }

@@ -1,6 +1,6 @@
 # Maintainer: Thunder1650V <168309202+Thunder1650V@users.noreply.github.com>
 pkgname=lumen-pdf-bin
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Read, highlight and annotate PDF documents'
 arch=('x86_64')
@@ -16,7 +16,7 @@ provides=("lumen-pdf=$pkgver")
 conflicts=('lumen-pdf')
 options=('!strip' '!debug')
 source=("$url/releases/download/linux-v$pkgver/lumen-pdf-$pkgver-linux-x86_64.tar.gz")
-sha256sums=('d44e959cb7821706b88e6f48c242adf454d33594eddc32fd06feee6a44d24892')
+sha256sums=('873903f170560e57b22b3451582ad09ea6ceead213942f003958aa3793fab09e')
 
 package() {
     cd "$srcdir/lumen-pdf-$pkgver-linux-x86_64"
