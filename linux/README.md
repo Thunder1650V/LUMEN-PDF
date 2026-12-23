@@ -72,9 +72,16 @@ Use **Settings → Performance** to choose Auto, Full, Lite or Eco. For a single
 
 The preview targets glibc 2.35 or newer and a working OpenGL driver. File and print dialogs need a desktop portal backend such as GTK or KDE. Encrypted crash recovery needs `secret-tool` and an unlocked Secret Service keyring. If recovery is unavailable, save changes manually and restart after unlocking. Settings, history, encrypted snapshots and web downloads live in `$XDG_DATA_HOME/lumen-pdf`, normally `~/.local/share/lumen-pdf`. A save backup is a separate, ordinary `.bak` file beside the PDF.
 
-### Live glass benchmark
+### Live glass benchmarks
 
-In 16 runs on an RTX 2050 through WSL 2, enabling live desktop refraction raised the 95th percentile interval between background updates by 0.21 ms on GNOME Shell and 0.20 ms on Hyprland. The test used a virtual GNOME display and an offscreen Hyprland output. See the [full comparison and raw data](benchmarks/0.3.0-rtx-2050/README.md) for CPU, GPU and power readings.
+Across 32 WSL 2 trials, a moving background kept updating about 60 times per second with live desktop refraction off and on. The table shows the change in the 95th percentile interval between Wayland callbacks. Each report includes CPU measurements, GPU telemetry and raw trial data.
+
+| GPU and test report | GNOME Shell 50.1 | Hyprland 0.53.3 |
+| --- | ---: | ---: |
+| [Intel UHD Graphics](benchmarks/0.3.0-intel-uhd/README.md) | +0.57 ms | +0.03 ms |
+| [NVIDIA GeForce RTX 2050](benchmarks/0.3.0-rtx-2050/README.md) | +0.21 ms | +0.20 ms |
+
+GNOME used a virtual display and Hyprland rendered offscreen. Physical display performance on native Linux remains untested.
 
 ## Build from source
 

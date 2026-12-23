@@ -1,0 +1,32 @@
+GNOME Shell 50.1
+GPU 1329 D3D12 (Intel(R) UHD Graphics) / OpenGL ES 3.0 Mesa 26.2.4-1ubuntu1~26.04.1
+GNOME Shell-Message: 18:56:03.917: TESTLAYOUT {"width":1120,"height":720,"bend":22,"panes":[[10,10,230,700,22],[252,10,857,54,27],[252,666,145,44,21],[583,666,150,44,22],[749,666,360,44,22]]}
+GNOME Shell-Message: 18:56:03.944: TESTDRAW 170 146 400 170
+GNOME Shell-Message: 18:56:15.860: TESTLAYOUT {"width":1120,"height":720,"bend":22,"panes":[[10,10,230,700,22],[252,10,857,54,27],[252,666,145,44,21],[583,666,150,44,22],[749,666,360,44,22]]}
+GNOME Shell-Message: 18:56:15.879: TESTDRAW 170 146 400 170
+GNOME Shell-Message: 18:56:39.739: TESTLAYOUT {"width":1120,"height":720,"bend":22,"panes":[[10,10,230,700,22],[252,10,857,54,27],[252,666,145,44,21],[583,666,150,44,22],[749,666,360,44,22]]}
+GNOME Shell-Message: 18:56:39.760: TESTDRAW 170 146 400 170
+GNOME Shell-Message: 18:57:15.544: TESTLAYOUT {"width":1120,"height":720,"bend":22,"panes":[[10,10,230,700,22],[252,10,857,54,27],[252,666,145,44,21],[583,666,150,44,22],[749,666,360,44,22]]}
+GNOME Shell-Message: 18:57:15.565: TESTDRAW 170 146 400 170
+Trial 1 | live glass off | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 2 | live glass on | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 3 | live glass on | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 4 | live glass off | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 5 | live glass on | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 6 | live glass off | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 7 | live glass off | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 8 | live glass on | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Hyprland 0.53.3
+GPU 2091 D3D12 (Intel(R) UHD Graphics) / OpenGL ES 3.0 Mesa 26.2.4-1ubuntu1~26.04.1
+GPU 2115 D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GPU copy #1: 731 11 224x24 viewport 1440 960 error 0
+GPU copy #100: 731 925 223x24 viewport 1440 960 error 0
+GPU copy #1000: 170 154 24x652 viewport 1440 960 error 0
+Trial 1 | live glass off | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 2 | live glass on | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 3 | live glass on | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 4 | live glass off | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 5 | live glass on | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 6 | live glass off | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 7 | live glass off | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Trial 8 | live glass on | viewer D3D12 (Intel(R) UHD Graphics) / 4.1 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1

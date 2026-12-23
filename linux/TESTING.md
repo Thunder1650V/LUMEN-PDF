@@ -6,6 +6,8 @@ The Linux viewer passed 11 unit tests and its PDF verification suite. The shared
 
 ### Hardware rendering through WSL 2
 
+The [Intel UHD Graphics report](benchmarks/0.3.0-intel-uhd/README.md) covers 16 runs on a Core i5-11400H. The [renderer log](benchmarks/0.3.0-intel-uhd/renderers.txt) confirms Intel D3D12 for both compositors and all 16 viewer starts. Desktop CPU usage changed by +5.15 percentage points of one logical core on GNOME and +0.53 on Hyprland. The Intel test used Windows 3D engine counters. Wattage was unavailable.
+
 The [RTX 2050 report](benchmarks/0.3.0-rtx-2050/README.md) covers 16 timed runs with live desktop refraction off and on. The viewer and both compositors used Mesa D3D12. GNOME used a virtual display. Hyprland used a test adapter for offscreen rendering because importing the Linux display buffers failed. The [renderer log](benchmarks/0.3.0-rtx-2050/renderers.txt) records both graphics contexts and all 16 viewer starts.
 
 The moving background received about 60 Wayland frame callbacks per second in both modes. Desktop CPU usage increased by 4.97 percentage points of one logical core on GNOME and 2.14 on Hyprland. The report includes per-run data and explains the different timing controls.
@@ -61,4 +63,4 @@ The Linux and Windows unit suites each passed eight tests. The independent PDF c
 
 ## Remaining coverage
 
-Physical printers, native GNOME and Plasma sessions, fractional scaling across monitors, native Linux GPU performance, integrated graphics, recovery after a real crash and the 4 GB dual-core target still need testing. Debian and other derivative distributions have not been tested individually. To report a problem, include the distribution, desktop, display protocol, graphics mode and steps to reproduce with the sample document.
+Physical printers, native GNOME and Plasma sessions, fractional scaling across monitors, native Linux GPU performance, recovery after a real crash and the 4 GB dual-core target still need testing. Debian and other derivative distributions have not been tested individually. To report a problem, include the distribution, desktop, display protocol, graphics mode and steps to reproduce with the sample document.

@@ -176,7 +176,32 @@ Screenshots were captured on Windows, on Android 15 emulator profiles, and in Li
 
 ### Liquid Glass performance
 
-**Linux 0.3.0 · GeForce RTX 2050 · WSL 2**
+**Linux 0.3.0 · 32 timed runs on two GPUs through WSL 2**
+
+A striped window moved behind a stationary PDF on a 1440 × 960 output. Each GPU ran four trials per setting on each desktop. Full mode stayed on. Only **Live desktop refraction** changed.
+
+GNOME used a virtual display. Hyprland rendered offscreen with the background capped at 60 updates per second. Compare **off and on within each column**. Wayland callbacks measure when the background can update. Physical display FPS and native Linux scrolling remain untested. CPU usage is relative to one logical core.
+
+#### Intel UHD Graphics · Core i5-11400H
+
+The background stayed close to 60 updates per second. The 95th percentile interval changed by +0.57 ms on GNOME and +0.03 ms on Hyprland.
+
+| Metric | GNOME Shell 50.1 · Off → On | Hyprland 0.53.3 · Off → On |
+| :--- | ---: | ---: |
+| Wayland callbacks per second | 59.91 → 59.88 | 60.00 → 60.00 |
+| 95th percentile interval | 17.21 ms → 17.78 ms | 17.24 ms → 17.27 ms |
+| Intervals above 25 ms | 0.16% → 0.37% | 0.00% → 0.00% |
+| Desktop CPU, one core | 14.98% → 20.13% | 8.99% → 9.52% |
+| LUMEN CPU, one core | 0.00% → 0.00% | 0.00% → 0.00% |
+| Intel 3D engine busy | 33.63% → 35.48% | 37.72% → 38.53% |
+| Clock, positive samples only | 1431 MHz → 1407 MHz | 938 MHz → 997 MHz |
+| GPU power | Unavailable | Unavailable |
+
+The 3D engine counter includes other activity on the PC. The differences between individual runs were larger than the average changes in GPU usage. Clock readings were intermittent. CPU readings of 0.00% mean no measurable increase in process time at 10 ms resolution. The report includes a GNOME dash error observed during one trial.
+
+[Full Intel report and raw data](linux/benchmarks/0.3.0-intel-uhd/README.md) · [GNOME trials](linux/benchmarks/0.3.0-intel-uhd/gnome-trials.csv) · [Hyprland trials](linux/benchmarks/0.3.0-intel-uhd/hyprland-trials.csv)
+
+#### NVIDIA GeForce RTX 2050
 
 Across 16 runs, the moving background kept updating about 60 times per second. With live desktop refraction enabled, the desktop used more CPU while LUMEN itself used about 0.03 percentage points more of one logical core.
 
@@ -191,11 +216,9 @@ Across 16 runs, the moving background kept updating about 60 times per second. W
 | GPU clock | 403 MHz → 420 MHz | 387 MHz → 420 MHz |
 | GPU power | 5.68 W → 5.77 W | 5.42 W → 5.68 W |
 
-The PDF stayed still on a 1440 × 960 output. GNOME used a virtual display and Hyprland rendered offscreen with the background capped at 60 updates per second. Compare **off and on within each column**. Wayland callbacks measure when the background can update. Physical display FPS and native Linux scrolling remain untested.
+NVIDIA readings cover the whole GPU, so the busy percentages are not directly comparable with Intel 3D engine usage. Clock speeds changed between runs, so lower GPU busy readings alone do not show an efficiency gain.
 
-CPU percentages use one logical core as 100%. GPU readings cover the whole device. Clock speeds changed between runs, so lower GPU busy readings alone do not show an efficiency gain.
-
-[Full report and raw data](linux/benchmarks/0.3.0-rtx-2050/README.md) · [GNOME trials](linux/benchmarks/0.3.0-rtx-2050/gnome-trials.csv) · [Hyprland trials](linux/benchmarks/0.3.0-rtx-2050/hyprland-trials.csv)
+[Full NVIDIA report and raw data](linux/benchmarks/0.3.0-rtx-2050/README.md) · [GNOME trials](linux/benchmarks/0.3.0-rtx-2050/gnome-trials.csv) · [Hyprland trials](linux/benchmarks/0.3.0-rtx-2050/hyprland-trials.csv)
 
 ## Credits
 
