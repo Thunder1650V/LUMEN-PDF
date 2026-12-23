@@ -72,6 +72,10 @@ Use **Settings → Performance** to choose Auto, Full, Lite or Eco. For a single
 
 The preview targets glibc 2.35 or newer and a working OpenGL driver. File and print dialogs need a desktop portal backend such as GTK or KDE. Encrypted crash recovery needs `secret-tool` and an unlocked Secret Service keyring. If recovery is unavailable, save changes manually and restart after unlocking. Settings, history, encrypted snapshots and web downloads live in `$XDG_DATA_HOME/lumen-pdf`, normally `~/.local/share/lumen-pdf`. A save backup is a separate, ordinary `.bak` file beside the PDF.
 
+### Live glass benchmark
+
+In 16 runs on an RTX 2050 through WSL 2, enabling live desktop refraction raised the 95th percentile interval between background updates by 0.21 ms on GNOME Shell and 0.20 ms on Hyprland. The test used a virtual GNOME display and an offscreen Hyprland output. See the [full comparison and raw data](benchmarks/0.3.0-rtx-2050/README.md) for CPU, GPU and power readings.
+
 ## Build from source
 
 Use a recent stable Rust toolchain (tested with 1.100.1), a C toolchain, pkg-config, curl and tar. From the repository root run

@@ -144,7 +144,7 @@ The viewer also works on other Wayland and X11 desktops. Open PDFs in tabs, mark
 
 </details>
 
-[Download 0.3.0](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0) &nbsp; · &nbsp; [Install and verify](linux/README.md#install) &nbsp; · &nbsp; [Arch recipe](linux/packaging/aur/PKGBUILD) &nbsp; · &nbsp; [Testing notes](linux/TESTING.md)
+[Download 0.3.0](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0) &nbsp; · &nbsp; [Install and verify](linux/README.md#install) &nbsp; · &nbsp; [Arch recipe](linux/packaging/aur/PKGBUILD) &nbsp; · &nbsp; [Testing notes](linux/TESTING.md) &nbsp; · &nbsp; [GPU benchmark](#liquid-glass-performance)
 
 ## Glass and performance
 
@@ -170,9 +170,32 @@ cd LUMEN-PDF
 
 ## Testing
 
-The [Android testing notes](android/TESTING.md) cover a **vivo Y39 running Android 15** and phone and tablet layouts on the Android 15 emulator. The [Windows checks](windows/TESTING.md) cover PDF editing and glass rendering. The [Linux testing notes](linux/TESTING.md) cover the packages and live refraction on virtual GNOME Shell and Plasma displays and in a nested Hyprland session. Physical GPU performance is still unverified.
+The [Android testing notes](android/TESTING.md) cover a **vivo Y39 running Android 15** and phone and tablet layouts on the Android 15 emulator. The [Windows checks](windows/TESTING.md) cover PDF editing and glass rendering. The [Linux testing notes](linux/TESTING.md) cover the packages and live refraction on virtual GNOME Shell and Plasma displays and in a nested Hyprland session.
 
 Screenshots were captured on Windows, on Android 15 emulator profiles, and in Linux X11 and Wayland sessions using sample documents.
+
+### Liquid Glass performance
+
+**Linux 0.3.0 · GeForce RTX 2050 · WSL 2**
+
+Across 16 runs, the moving background kept updating about 60 times per second. With live desktop refraction enabled, the desktop used more CPU while LUMEN itself used about 0.03 percentage points more of one logical core.
+
+| Metric | GNOME Shell 50.1 · Off → On | Hyprland 0.53.3 · Off → On |
+| :--- | ---: | ---: |
+| Wayland callbacks per second | 59.94 → 59.95 | 60.00 → 59.99 |
+| 95th percentile callback interval | 17.27 ms → 17.48 ms | 17.52 ms → 17.72 ms |
+| Intervals above 25 ms | 0.10% → 0.21% | 0.00% → 0.00% |
+| Desktop CPU | 17.21% → 22.18% | 14.18% → 16.32% |
+| LUMEN CPU | 0.31% → 0.34% | 0.37% → 0.40% |
+| GPU busy | 29.04% → 28.04% | 33.04% → 29.00% |
+| GPU clock | 403 MHz → 420 MHz | 387 MHz → 420 MHz |
+| GPU power | 5.68 W → 5.77 W | 5.42 W → 5.68 W |
+
+The PDF stayed still on a 1440 × 960 output. GNOME used a virtual display and Hyprland rendered offscreen with the background capped at 60 updates per second. Compare **off and on within each column**. Wayland callbacks measure when the background can update. Physical display FPS and native Linux scrolling remain untested.
+
+CPU percentages use one logical core as 100%. GPU readings cover the whole device. Clock speeds changed between runs, so lower GPU busy readings alone do not show an efficiency gain.
+
+[Full report and raw data](linux/benchmarks/0.3.0-rtx-2050/README.md) · [GNOME trials](linux/benchmarks/0.3.0-rtx-2050/gnome-trials.csv) · [Hyprland trials](linux/benchmarks/0.3.0-rtx-2050/hyprland-trials.csv)
 
 ## Credits
 

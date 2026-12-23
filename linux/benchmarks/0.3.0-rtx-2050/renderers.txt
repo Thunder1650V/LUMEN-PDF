@@ -1,0 +1,32 @@
+GNOME Shell 50.1
+GPU 12841 D3D12 (NVIDIA GeForce RTX 2050) / OpenGL ES 3.1 Mesa 26.2.4-1ubuntu1~26.04.1
+GNOME Shell-Message: 18:32:04.506: TESTLAYOUT {"width":1120,"height":720,"bend":22,"panes":[[10,10,230,700,22],[252,10,857,54,27],[252,666,145,44,21],[583,666,150,44,22],[749,666,360,44,22]]}
+GNOME Shell-Message: 18:32:04.529: TESTDRAW 170 146 400 170
+GNOME Shell-Message: 18:32:16.475: TESTLAYOUT {"width":1120,"height":720,"bend":22,"panes":[[10,10,230,700,22],[252,10,857,54,27],[252,666,145,44,21],[583,666,150,44,22],[749,666,360,44,22]]}
+GNOME Shell-Message: 18:32:16.496: TESTDRAW 170 146 400 170
+GNOME Shell-Message: 18:32:40.427: TESTLAYOUT {"width":1120,"height":720,"bend":22,"panes":[[10,10,230,700,22],[252,10,857,54,27],[252,666,145,44,21],[583,666,150,44,22],[749,666,360,44,22]]}
+GNOME Shell-Message: 18:32:40.447: TESTDRAW 170 146 400 170
+GNOME Shell-Message: 18:33:16.485: TESTLAYOUT {"width":1120,"height":720,"bend":22,"panes":[[10,10,230,700,22],[252,10,857,54,27],[252,666,145,44,21],[583,666,150,44,22],[749,666,360,44,22]]}
+GNOME Shell-Message: 18:33:16.503: TESTDRAW 170 146 400 170
+trial 1 viewer GPU 13212 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 2 viewer GPU 13254 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 3 viewer GPU 13281 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 4 viewer GPU 13340 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 5 viewer GPU 13354 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 6 viewer GPU 13396 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 7 viewer GPU 13451 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 8 viewer GPU 13543 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+Hyprland 0.53.3
+GPU 14756 D3D12 (NVIDIA GeForce RTX 2050) / OpenGL ES 3.1 Mesa 26.2.4-1ubuntu1~26.04.1
+GPU 14783 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GPU copy #1: 731 11 224x24 viewport 1440 960 error 0
+GPU copy #100: 731 925 223x24 viewport 1440 960 error 0
+GPU copy #1000: 170 806 230x24 viewport 1440 960 error 0
+trial 1 viewer GPU 14838 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 2 viewer GPU 14877 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 3 viewer GPU 14944 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 4 viewer GPU 14966 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 5 viewer GPU 14987 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 6 viewer GPU 15049 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 7 viewer GPU 15090 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+trial 8 viewer GPU 15127 D3D12 (NVIDIA GeForce RTX 2050) / 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
