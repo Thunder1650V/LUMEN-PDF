@@ -23,6 +23,7 @@ final class Glass extends FrameLayout {
     final RectF middle=new RectF();
     Lens shader;
     float tx,ty,pressure,rad;
+    float rollout=1f;
     boolean header,compact,dirty=true;
     ScrollView library;
     ValueAnimator press;
@@ -164,6 +165,15 @@ final class Glass extends FrameLayout {
         }else{paint.setColor(a.panel);c.drawRoundRect(rim,rad,rad,paint);}
         paint.setColor(Color.WHITE);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.4f);
         paint.setShader(border);c.drawRoundRect(rim,rad,rad,paint);paint.setShader(null);
+    }
+    @Override protected void dispatchDraw(Canvas c){
+        super.dispatchDraw(c);
+        if(rollout<=0||rollout>=1)return;
+        float y=getHeight()*rollout,band=a.dp(10)*(1-rollout);
+        Paint fold=new Paint(Paint.ANTI_ALIAS_FLAG);
+        fold.setShader(new LinearGradient(0,y-band,0,y,
+            new int[]{0x00ffffff,0x32ffffff,0x22636b80},null,Shader.TileMode.CLAMP));
+        c.drawRoundRect(new RectF(2,Math.max(0,y-band),getWidth()-2,y),band,band,fold);
     }
     void pressure(boolean down){
         if(press!=null)press.cancel();

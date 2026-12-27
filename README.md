@@ -12,7 +12,7 @@
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe"><img src="docs/images/setup.svg" width="24%" alt="Download Windows x64 installer"></a>
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip"><img src="docs/images/portable.svg" width="24%" alt="Download Windows x64 portable ZIP"></a>
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0"><img src="docs/images/linux.svg" width="24%" alt="Linux preview downloads for Debian, Fedora and Arch"></a>
-  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Android.apk"><img src="docs/images/android.svg" width="24%" alt="Download Android APK for phones and tablets"></a>
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/android-v0.4.0/LUMEN-PDF-Android-0.4.0.apk"><img src="docs/images/android.svg" width="24%" alt="Download Android APK for phones and tablets"></a>
 </p>
 
 <p align="center">
@@ -31,11 +31,21 @@
 | :--- | :--- | :--- |
 | **Windows x64** · 0.10.3 | [Installer](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe) or [portable ZIP](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip) | Accept the suggested performance mode or pick your own. For portable use, extract the entire ZIP and open `LumenPDF.exe`. |
 | **Linux x86-64** · 0.3.0 preview | [DEB, RPM, Arch and portable](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0) | Follow the [Linux install guide](linux/README.md#install) and open **Field guide**. |
-| **Android 8+** · 0.3.0 preview | [Phone and tablet APK](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Android.apk) | Install the APK and open **Alpine Atlas** in the library. The same app adapts to both screen sizes. |
+| **Android 8+** · 0.4.0 preview | [Phone and tablet APK](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/android-v0.4.0/LUMEN-PDF-Android-0.4.0.apk) | Install the APK and open **Alpine Atlas** in the library. The same app adapts to both screen sizes. |
 
-Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The Android preview uses a test signing certificate. [Check Windows and Android hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/SHA256SUMS.txt) before installing. For your first edit, try a copy of [Alpine Atlas](android/app/src/main/assets/Alpine%20Atlas.pdf).
+Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The Android preview uses a test signing certificate. Check the [Windows hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/SHA256SUMS.txt) or [Android hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/android-v0.4.0/SHA256SUMS.txt) before installing. For your first edit, try a copy of [Alpine Atlas](android/app/src/main/assets/Alpine%20Atlas.pdf).
 
 ## Android
+
+**New in Android 0.4.0** · Monoline, Fountain, Fineliner and Chisel pens. Round, Flat, Soft and Dry brushes. Style previews, downward rollout animations and saved stroke styles in exported PDFs.
+
+<p align="center">
+  <a href="docs/images/android-annotate-phone.png"><img src="docs/images/android-annotate-phone.png" width="23%" alt="Phone with the main dock, annotation menu and brush presets open over the PDF"></a>
+  &nbsp;
+  <a href="docs/images/android-annotate-tablet.png"><img src="docs/images/android-annotate-tablet.png" width="70%" alt="Tablet with the three clear glass annotation tiles"></a>
+</p>
+
+[Download Android 0.4.0](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/android-v0.4.0) · [Tool guide](android/README.md) · [Update checks](android/TESTING.md)
 
 <p align="center">
   <a href="docs/images/phone.png"><img src="docs/images/phone.png" width="23%" alt="Phone highlighting the first sentence of Alpine light with the dock collapsed"></a>
@@ -45,7 +55,7 @@ Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The A
 
 <p align="center"><em>Phone and tablet · The same PDF at two screen sizes. Select a screenshot to see it at full resolution.</em></p>
 
-**Pull the edge arrow inward.** A floating dock opens over the page. Highlight a sentence, sketch in the margin, or tap the colour ring to mix a shade. While drawing, use two fingers to move the page.
+**Pull the edge arrow inward.** A floating dock opens over the page. Tap **Annotate** for a second glass tile with Pen, Brush, Highlight and Eraser. Pen and Brush roll out a third tile with four presets each. Pick a stroke, sketch in the margin, or use the colour ring to mix a shade. While drawing, use two fingers to move the page.
 
 **Make a correction.** Use **T** to replace a supported line or **T+** to add text. Set the font, weight and underline. Drop in a photo, drag the crop grid, then position the image on the page.
 

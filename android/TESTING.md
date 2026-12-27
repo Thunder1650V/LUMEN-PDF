@@ -1,4 +1,18 @@
-# Android 0.3.0 preview verification
+# Android preview verification
+
+## 0.4.0 annotation menus and strokes
+
+The update installed over the existing signed preview on the Android 15 emulator. Earlier text, image, note and highlight edits remained visible. The checks used the same preview signing key, Android SDK 35 and Java 17.
+
+The instrumentation suite in `app/src/androidTest/java/com/lumenpdf/reader/MenuChecks.java` opens Alpine Atlas and checks the new menu hierarchy, all eight preset choices, mark serialization, legacy pen data, PDF export, eraser hit testing, undo, cancelled erasing, collapse and reduced motion. Simulated touch drags through the page view create all eight styles, retain the selected preset, keep the page in place and can be undone. Android's PDF renderer opens the exported eight-page file and checks for visible ink.
+
+Phone portrait at 800 × 1640 and 320 dpi, left-handed phone landscape at 1640 × 800 and 320 dpi, and tablet at 1280 × 800 and 160 dpi were checked. Open menus stay inside the viewport, avoid each other and leave room for the bottom dock. Scrollable menus expose choices that do not fit. Screenshots were reviewed with clear glass over the sample page.
+
+With Gradle and the SDK installed, build `:app:assembleDebug` and `:app:assembleDebugAndroidTest`, install both APKs on a test emulator, then run `adb shell am instrument -w com.lumenpdf.reader.test/com.lumenpdf.reader.MenuChecks`. The `-e layout landscape-left` argument exercises mirrored tools. Set the emulator size separately. The suite writes its test images and PDF into the app's external files directory. It uses the sample document and restores its mark list after undo and eraser checks.
+
+This release has not yet been retested on the physical vivo Y39. Stylus pressure, Android 8–12 rendering, physical tablets and printers remain outside the new verification. The earlier device testing below applies to previous previews. The command-line release build and emulator checks passed. A clean Gradle build remains unverified.
+
+## Earlier 0.3.0 verification
 
 ## Physical device
 

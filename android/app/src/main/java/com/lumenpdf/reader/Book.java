@@ -25,6 +25,7 @@ final class Mark {
     final ArrayList<Float> pts=new ArrayList<>();
     String text="",asset="",ops="";
     float unit=.0045f;
+    int nib=0;
     int paper=Color.WHITE;
     final RectF crop=new RectF(0,0,1,1);
     int family=0,style=0,originalStyle=0;
@@ -48,7 +49,7 @@ final class Mark {
     boolean fetching,unavailable;
     float fitted;
     Mark copy(){
-        Mark n=new Mark(page,type,color);n.pts.addAll(pts);n.unit=unit;n.asset=asset;n.ops=ops;n.paper=paper;n.preview=preview;n.text=text;
+        Mark n=new Mark(page,type,color);n.pts.addAll(pts);n.unit=unit;n.nib=nib;n.asset=asset;n.ops=ops;n.paper=paper;n.preview=preview;n.text=text;
         n.crop.set(crop);n.family=family;n.style=style;n.originalStyle=originalStyle;n.fontKey=fontKey;n.fontName=fontName;n.pageWidth=pageWidth;
         return n;
     }
@@ -66,13 +67,14 @@ final class Mark {
     int size(){return pts.size()/2;}
     String label(){return type==TEXT?"Text":type==IMAGE?"Image":type==NOTE?"Note":type==PEN?"Pen":"Highlight";}
     JSONArray save(){return new JSONArray().put(page).put(type).put(color).put(text).put(new JSONArray(pts)).put(Float.toString(unit)).put(asset).put(ops).put(paper)
-            .put(new JSONArray(Arrays.asList(crop.left,crop.top,crop.right,crop.bottom))).put(family).put(style).put(originalStyle).put(fontKey).put(fontName).put(Float.toString(pageWidth));}
+            .put(new JSONArray(Arrays.asList(crop.left,crop.top,crop.right,crop.bottom))).put(family).put(style).put(originalStyle).put(fontKey).put(fontName).put(Float.toString(pageWidth)).put(nib);}
     Mark(JSONArray a)throws JSONException{
         this(a.getInt(0),a.getInt(1),a.getInt(2));text=a.getString(3);
         unit=(float)a.optDouble(5,.0045);asset=a.optString(6);ops=a.optString(7);paper=a.optInt(8,Color.WHITE);
         JSONArray area=a.optJSONArray(9);
         if(area!=null)crop.set((float)area.getDouble(0),(float)area.getDouble(1),(float)area.getDouble(2),(float)area.getDouble(3));
         family=a.optInt(10,0);style=a.optInt(11,0);originalStyle=a.optInt(12,0);fontKey=a.optString(13,"");fontName=a.optString(14,"");pageWidth=(float)a.optDouble(15,600);
+        nib=Math.max(0,Math.min(7,a.optInt(16,0)));
         JSONArray v=a.getJSONArray(4);
         for(int i=0;i+1<v.length();i+=2)add((float)v.getDouble(i),(float)v.getDouble(i+1));
     }
@@ -104,6 +106,7 @@ final class Mark {
             if(android.os.Build.VERSION.SDK_INT>=29)paint.setBlendMode(BlendMode.MULTIPLY);
             else paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
         }
+        if(type==PEN&&nib!=0){Ink.draw(this,c,rect,paint);return;}
         paint.setStrokeWidth(w*thickness());
         paint.setStrokeCap(Paint.Cap.ROUND);paint.setStyle(Paint.Style.STROKE);
         float xx=x(0)*w+rect.left,yy=y(0)*h+rect.top;
@@ -300,6 +303,7 @@ final class Book {
                     if(m.type==Mark.TEXT||m.type==Mark.IMAGE){
                         extra.draw(stream,m,width,height);stream.restoreGraphicsState();continue;
                     }
+                    if(m.type==Mark.PEN&&m.nib!=0){Ink.export(m,stream,width,height);stream.restoreGraphicsState();continue;}
                     stream.setStrokingColor(Color.red(m.color)/255f,Color.green(m.color)/255f,Color.blue(m.color)/255f);
                     stream.setLineJoinStyle(1);stream.setLineCapStyle(1);
                     stream.setLineWidth(width*m.thickness());

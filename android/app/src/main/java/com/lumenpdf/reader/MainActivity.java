@@ -72,6 +72,8 @@ public class MainActivity extends Activity {
     int budget(){return Math.min(((ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryClass()/4,mode==3?10:full()?48:22)*1024*1024;}
     final Editor editor=new Editor(this);
     int custom,penSize,eraser;
+    int nib;
+    final AnnotationMenus annotationMenus=new AnnotationMenus(this);
     int shade(int index){return index==5?custom:(tool==Mark.PEN||tool==Mark.TEXT||tool==Mark.ADD_TEXT?INKS:COLORS)[index];}
     int inkColor(){return shade(color);}
     void chooseColour(int index){
@@ -94,7 +96,7 @@ public class MainActivity extends Activity {
         PDFBoxResourceLoader.init(getApplicationContext());
         pref=getSharedPreferences("library",0);light=pref.getBoolean("light",false);
         mode=pref.getInt("mode",0);left=pref.getBoolean("left",false);quiet=pref.getBoolean("quiet",false);
-        color=pref.getInt("colour",0);custom=pref.getInt("custom",0xff7d49ea);penSize=pref.getInt("width",3);eraser=pref.getInt("eraser",22);
+        nib=Math.max(0,Math.min(7,pref.getInt("nib",0)));color=pref.getInt("colour",0);custom=pref.getInt("custom",0xff7d49ea);penSize=pref.getInt("width",3);eraser=pref.getInt("eraser",22);
         root=new FrameLayout(this);theme();
         root.setOnApplyWindowInsetsListener((v,i)->{
             v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());
@@ -134,7 +136,7 @@ public class MainActivity extends Activity {
         pref.edit().putInt("at:"+book.uri,book.page).putInt("n:"+book.uri,book.count).apply();
     }
     void release(){
-        deferred=null;editor.reset();serial++;remember();if(pages!=null)pages.stopMotion();Book b=book;book=null;pages=null;loading=false;tools=null;palette=null;handle=null;sidebar=null;notes=null;center=null;
+        deferred=null;annotationMenus.close();editor.reset();serial++;remember();if(pages!=null)pages.stopMotion();Book b=book;book=null;pages=null;loading=false;tools=null;palette=null;handle=null;sidebar=null;notes=null;center=null;
         if(b!=null){
             b.closed=true;
             // Let both queues finish any outstanding export and render work
@@ -464,7 +466,7 @@ public class MainActivity extends Activity {
     void reader(){
         if(book==null)return;dismiss();theme();if(pages!=null)pages.stopMotion();root.removeAllViews();
         LinearLayout body=column(),bar=row(),desk=row();root.addView(body,MATCH,MATCH);
-        sidebar=null;notes=null;tools=null;palette=null;handle=null;counter=null;star=null;
+        annotationMenus.close();sidebar=null;notes=null;tools=null;palette=null;handle=null;counter=null;star=null;
         if(!inFocus){
             button(bar,R.drawable.ic_back,"Library",this::library);
             if(wide()){ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.lumen);bar.addView(logo,dp(30),dp(30));gap(bar,12);}
@@ -568,14 +570,14 @@ public class MainActivity extends Activity {
     void removeGlass(Glass g){if(g!=null){pages.glasses.remove(g);center.removeView(g);}}
     void updateTools(boolean animate){
         if(book==null||inFocus||center.getHeight()==0)return;
-        pages.invalidate();removeGlass(tools);removeGlass(palette);removeGlass(handle);palette=null;handle=null;
+        annotationMenus.close();pages.invalidate();removeGlass(tools);removeGlass(palette);removeGlass(handle);palette=null;handle=null;
         boolean folded=tool==0;
         int selected=folded?lastTool:tool;
         tools=new Glass(this,pages,false);
         int right=left?Gravity.LEFT:Gravity.RIGHT;
-        boolean landscape=horizontalPhone(),hasSize=selected==Mark.PEN||selected==Mark.ERASE;
+        boolean landscape=horizontalPhone(),hasSize=false;
         int room=center.getHeight()-topInset()-dp(landscape?10:80);
-        int total=hasSize?12:11;
+        int total=9;
         int columns=landscape?(room>=dp(280)?2:3):(room<dp(total*44+20)?2:1);
         int rows=(total+columns-1)/columns;
         int pad=dp(columns==1?20:12);
@@ -589,15 +591,16 @@ public class MainActivity extends Activity {
         LinearLayout strip=column();strip.setGravity(Gravity.CENTER_HORIZONTAL);strip.setPadding(0,dp(5),0,dp(5));sc.addView(strip);tools.addView(sc,MATCH,MATCH);
         int[] ids={R.drawable.ic_hand,R.drawable.ic_highlight,R.drawable.ic_pen,R.drawable.ic_width,R.drawable.ic_eraser,
             R.drawable.ic_text,R.drawable.ic_image,R.drawable.ic_note,0,R.drawable.ic_undo,left?R.drawable.ic_expand:R.drawable.ic_collapse,R.drawable.ic_addtext};
-        String[] names={"Hand","Highlight","Pen",selected==Mark.ERASE?"Eraser size":"Pen size","Eraser","Edit text","Add image","Add note","Colour","Undo","Collapse tools","Add text"};
+        String[] names={"Hand","Highlight","Annotate",selected==Mark.ERASE?"Eraser size":"Pen size","Eraser","Edit text","Add image","Add note","Colour","Undo","Collapse tools","Add text"};
         int[] kinds={4,Mark.HIGHLIGHT,Mark.PEN,-1,Mark.ERASE,Mark.TEXT,Mark.IMAGE,-1,-1,-1,-1,Mark.ADD_TEXT};
         int count=0;LinearLayout group=null;
-        for(int j:new int[]{0,1,2,4,3,5,11,6,7,8,9,10}){
+        for(int j:new int[]{0,2,5,11,6,7,8,9,10}){
             if(j==3&&!hasSize)continue;
             if(columns==1&&(j==8||j==10)){View line=new View(this);line.setBackgroundColor(light?0x37776699:0x45ffffff);gap(strip,2);strip.addView(line,dp(26),dp(1));gap(strip,2);}
             int i=j;
             ImageButton b=icon(ids[j],names[j],()->{
-                if(i==8){palette();return;}
+                if(i==2){annotationMenus.toggle();return;}
+                annotationMenus.close();if(i==8){palette();return;}
                 removeGlass(palette);palette=null;
                 if((i==3||i==4)&&tool==Mark.ERASE){editor.eraserSize();return;}
                 if(i==3||(i==2&&tool==Mark.PEN)){editor.strokeSize();return;}
@@ -612,14 +615,13 @@ public class MainActivity extends Activity {
                 if(i==6)toast("Tap the page to place or adjust a photo");
             });
             b.setTooltipText(names[i]);
-            if(i==2)b.setOnLongClickListener(v->{editor.strokeSize();return true;});
             if(i==4)b.setOnLongClickListener(v->{editor.eraserSize();return true;});
             if(i==8){
                 GradientDrawable dot=shape(inkColor(),22);dot.setStroke(dp(1),0x99333333);
                 b.clearColorFilter();b.setImageDrawable(dot);b.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 b.setPadding(dp(11),dp(11),dp(11),dp(11));
             }
-            if(kinds[i]==selected){
+            if(kinds[i]==selected||(i==2&&(selected==Mark.ERASE||selected==Mark.HIGHLIGHT))){
                 b.setBackground(shape(accent,29));b.setColorFilter(onAccent);
                 if(selectionPulse&&!reduced()){
                     b.setScaleX(.78f);b.setScaleY(.78f);
@@ -649,7 +651,7 @@ public class MainActivity extends Activity {
     }
     void collapseTools(){
         if(tool==0)return;
-        lastTool=tool;tool=0;
+        annotationMenus.close();lastTool=tool;tool=0;
         Glass old=tools;
         if(reduced()||old==null){updateTools(false);return;}
         old.animate().cancel();old.setPivotX(left?0:old.getWidth());old.setPivotY(old.getHeight()/2f);
@@ -911,6 +913,7 @@ public class MainActivity extends Activity {
         bind(item,name,()->{dismiss();run.run();});l.addView(item,MATCH,WRAP);
     }
     @Override public void onBackPressed(){
+        if(annotationMenus.back())return;
         if(palette!=null&&book!=null){removeGlass(palette);palette=null;}
         else if(inFocus&&book!=null)focus();
         else if(book!=null&&tool!=0){collapseTools();}

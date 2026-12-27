@@ -196,7 +196,7 @@ final class PageCanvas extends View {
             if(rx<0||ry<0||rx>1||ry>1)return true;
             if(a.checking||book.readOnly){a.toast("Document busy or read only");return true;}
             active=new Mark(p,a.tool,a.inkColor());active.add(rx,ry);
-            if(a.tool==Mark.PEN)active.unit=a.penSize/667f;
+            if(a.tool==Mark.PEN){active.unit=a.penSize/667f;active.nib=a.nib;}
             if(a.tool==Mark.ERASE)a.editor.erase(p,rx,ry);
             refresh();return true;
         }

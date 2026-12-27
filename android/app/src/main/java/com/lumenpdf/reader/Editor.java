@@ -102,7 +102,7 @@ final class Editor {
                 (y-m.y(0))*aspect>=-h-radius&&(y-m.y(0))*aspect<h*.3f+radius)||
                 (m.size()>=3&&x>=m.x(1)&&x<=m.x(2)&&y>=m.y(1)&&y<=m.y(2));
         }
-        float reach=radius+(m.type==Mark.NOTE?.019f:m.thickness()/2);
+        float reach=radius+(m.type==Mark.NOTE?.019f:m.thickness()*(m.type==Mark.PEN&&m.nib>=4?1.4f:.5f));
         float dx=x-m.x(0),dy=(y-m.y(0))*aspect;
         if(dx*dx+dy*dy<reach*reach)return true;
         for(int i=1;i<m.size();i++){
