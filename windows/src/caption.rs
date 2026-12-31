@@ -10,6 +10,45 @@ static TRACKING: AtomicBool = AtomicBool::new(false);
 pub fn tracking() -> bool {
     TRACKING.load(Ordering::Relaxed)
 }
+// A blocking SwapBuffers stalls Windows' modal move loop on the UI thread.
+// DWM still composes the window; cap paints while tracking and restore the
+// caller's swap interval immediately afterwards.
+pub fn pace_gl() {
+    use windows_sys::Win32::Graphics::OpenGL::wglGetProcAddress;
+    thread_local! { static SWAP: RefCell<Option<i32>> = const { RefCell::new(None) }; }
+    if SWAP.with_borrow(|old| tracking() == old.is_some()) {
+        return;
+    }
+    unsafe {
+        let Some(set) = wglGetProcAddress(c"wglSwapIntervalEXT".as_ptr().cast()) else {
+            return;
+        };
+        let Some(get) = wglGetProcAddress(c"wglGetSwapIntervalEXT".as_ptr().cast()) else {
+            return;
+        };
+        if (set as usize) <= 3
+            || set as usize == usize::MAX
+            || (get as usize) <= 3
+            || get as usize == usize::MAX
+        {
+            return;
+        }
+        let set: unsafe extern "system" fn(i32) -> i32 = std::mem::transmute(set);
+        let get: unsafe extern "system" fn() -> i32 = std::mem::transmute(get);
+        SWAP.with_borrow_mut(|old| {
+            if tracking() && old.is_none() {
+                let previous = get();
+                if set(0) != 0 {
+                    *old = Some(previous);
+                }
+            } else if !tracking() {
+                if let Some(previous) = old.take() {
+                    set(previous);
+                }
+            }
+        });
+    }
+}
 pub fn origin(hwnd: isize) -> [i32; 2] {
     let mut p = POINT { x: 0, y: 0 };
     unsafe {
@@ -27,9 +66,8 @@ struct Bar {
     scale: f32,
     skip: Vec<Rect>,
     modal: bool,
-    moving: bool,
-    composed: bool,
     last: Option<(Instant, i32, i32)>,
+    paint: Option<Instant>,
 }
 thread_local! {static BAR:RefCell<Bar>=RefCell::new(Bar::default());}
 pub fn attach(hwnd: isize) -> bool {
@@ -59,29 +97,33 @@ unsafe extern "system" fn proc(
     match msg {
         WM_ENTERSIZEMOVE | WM_EXITSIZEMOVE => {
             TRACKING.store(msg == WM_ENTERSIZEMOVE, Ordering::Relaxed);
-            BAR.with_borrow_mut(|bar| {
-                bar.moving = false;
-                bar.composed = false;
-            });
+            BAR.with_borrow_mut(|b| b.paint = None);
+            KillTimer(hwnd, 0x4c47);
             windows_sys::Win32::Graphics::Gdi::InvalidateRect(hwnd, std::ptr::null(), 0);
         }
-        // A move without a size change needs only one client paint. Let DWM
-        // translate that surface independently of the OpenGL swap interval.
-        WM_MOVING if tracking() => BAR.with_borrow_mut(|b| b.moving = true),
-        WM_SIZE | WM_DPICHANGED | WM_SIZING if tracking() => BAR.with_borrow_mut(|b| {
-            b.moving = false;
-            b.composed = false;
-        }),
         WM_PAINT if tracking() => {
-            let reuse = BAR.with_borrow_mut(|b| {
-                let reuse = b.moving && b.composed;
-                b.composed = true;
-                reuse
+            let remaining = BAR.with_borrow_mut(|b| {
+                let elapsed = b.paint.map_or(100, |t| t.elapsed().as_millis());
+                if elapsed < 16 {
+                    16 - elapsed as u32
+                } else {
+                    b.paint = Some(Instant::now());
+                    0
+                }
             });
-            if reuse {
-                return DefWindowProcW(hwnd, msg, w, l);
+            if remaining > 0 {
+                windows_sys::Win32::Graphics::Gdi::ValidateRect(hwnd, std::ptr::null());
+                SetTimer(hwnd, 0x4c47, remaining, None);
+                return 0;
             }
+            KillTimer(hwnd, 0x4c47);
         }
+        WM_TIMER if w == 0x4c47 => {
+            KillTimer(hwnd, 0x4c47);
+            windows_sys::Win32::Graphics::Gdi::InvalidateRect(hwnd, std::ptr::null(), 0);
+            return 0;
+        }
+        // Sampler repaint requests must reach winit during native moves.
         WM_NCHITTEST => {
             let mut point = position(l);
             let mut size = std::mem::zeroed();

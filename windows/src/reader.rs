@@ -358,6 +358,7 @@ impl App {
         }
     }
     pub fn reader(&mut self, ui: &mut Ui, r: Rect) {
+        if self.focus { self.annotation.close(); }
         if self.last_size != r.size() {
             self.last_size = r.size();
             self.resized = std::time::Instant::now();
@@ -391,7 +392,11 @@ impl App {
             vec2(dock_w, 56.),
         );
         let area = ui.interact(r, Id::new("pdf-area"), Sense::click_and_drag());
-        let enabled = ui.is_enabled() && matches!(self.dialog, Dialog::None);
+        let menu_bounds = self.annotation.bounds(dock, r);
+        let menu_hit = mouse.is_some_and(|pt| menu_bounds.iter().any(|b| b.contains(pt)));
+        let dismiss_menu = self.annotation.open && down && !menu_hit && mouse.is_some_and(|pt| !dock.contains(pt));
+        if dismiss_menu { self.annotation.close(); }
+        let enabled = ui.is_enabled() && matches!(self.dialog, Dialog::None) && !menu_hit && !dismiss_menu;
         let over = mouse.is_some_and(|pt| {
             r.contains(pt)
                 && (self.focus || !dock.contains(pt))
@@ -710,7 +715,10 @@ impl App {
                         let col = C::from_rgb(self.color[0], self.color[1], self.color[2]);
                         let stroke = Stroke::new(self.width * scale, col);
                         match self.tool {
-                            3 | 9 => {
+                            3 => {
+                                crate::ink::paint(&p, &pts.iter().copied().map(map).collect::<Vec<_>>(), self.width*scale, self.pref.nib, col);
+                            }
+                            9 => {
                                 p.add(Shape::line(
                                     pts.iter().copied().map(map).collect(),
                                     if self.tool == 9 {
@@ -833,10 +841,15 @@ impl App {
         }
         if !self.focus {
             self.dock(ui, dock, &surfaces);
+            self.annotation_menus(ui, dock, r);
             self.bottom(ui, r);
         }
     }
     fn apply_stroke(&mut self, page: usize, mut pts: Vec<Pos2>) {
+        if self.tool == 3 {
+            self.edit(Edit::StyledInk { page, points: pts, rgb: self.color, width: self.width, nib: self.pref.nib.min(7) });
+            return;
+        }
         let a = pts[0];
         let b = *pts.last().unwrap();
         let mut area = Rect::from_two_pos(a, b);
@@ -979,7 +992,7 @@ impl App {
             )
         };
         let idx = match self.tool {
-            0..=6 => self.tool,
+            0 => 0, 1 => 1, 2|3|9|15 => 2, 4 => 3, 5 => 4, 6 => 5, 10 => 6,
             _ => 7,
         };
         let lens = crate::glass::lens(
@@ -1003,12 +1016,7 @@ impl App {
             );
         }
         let fg = if light { rgb(0x121a2a) } else { C::WHITE };
-        for (j, title) in TOOLS
-            .iter()
-            .take(7)
-            .copied()
-            .chain(["More tools", "Ink colour", "Undo", "Redo"])
-            .enumerate()
+        for (j, title) in ["Select", "Hand", "Annotate", "Add text", "Edit text", "Signature", "Note", "More tools", "Ink colour", "Undo", "Redo"].into_iter().enumerate()
         {
             let r = unit(j);
             let a = t.hit(ui, r, title, false);
@@ -1029,7 +1037,7 @@ impl App {
                 icon(
                     &p,
                     r.center(),
-                    if j == 7 { "More" } else { title },
+                    if j == 7 { "More" } else if j == 2 { "Pen" } else { title },
                     20. - 3.
                         * ui.ctx()
                             .animate_bool(a.id.with("press"), a.is_pointer_button_down_on()),
@@ -1044,7 +1052,11 @@ impl App {
             }
             if a.on_hover_text(title).clicked() {
                 match j {
-                    0..=6 => self.select_tool(j),
+                    2 => {
+                        if self.annotation.open { self.annotation.close(); }
+                        else { self.annotation.open=true;self.annotation.started=ui.input(|i|i.time); }
+                    },
+                    0|1|3..=6 => self.select_tool([0,1,3,4,5,6,10][j]),
                     7 => self.show(Dialog::Tools, ""),
                     8 => self.show(Dialog::Color, ""),
                     9 => self.edit(Edit::Undo),

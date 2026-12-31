@@ -1,4 +1,4 @@
-//! One GL program, two low-resolution desktop samples, and three local
+//! One GL program, three bounded desktop samples, and three local
 //! framebuffer textures. Calls execute on eframe's single GL render thread.
 use crate::app::Prefs;
 #[cfg(windows)]
@@ -195,7 +195,8 @@ pub fn begin(
                 }
                 if !p.reduced
                     && s.transition > 0.
-                    && origin == b.origin
+                    && (origin[0] - b.origin[0]).abs() < b.step as i32
+                    && (origin[1] - b.origin[1]).abs() < b.step as i32
                     && !crate::caption::tracking()
                 {
                     blend = ((now - s.arrival) as f32 / s.transition + 0.18).clamp(0., 1.);
@@ -217,7 +218,7 @@ pub fn begin(
         if s.clear {
             if let (Some(gpu), Some(g)) = (&mut s.gpu, g) {
                 unsafe {
-                    for slot in [0, 4] {
+                    for slot in [0, 4, 5] {
                         g.bind_texture(gl::TEXTURE_2D, Some(gpu.tex[slot]));
                         g.tex_image_2d(
                             gl::TEXTURE_2D,
@@ -319,33 +320,7 @@ pub fn paint(p: &Painter, r: Rect, rad: f32, dark: bool, source: Source) -> bool
     if !r.is_positive() || !p.clip_rect().intersects(r) {
         return false;
     }
-    // During native size/move, DWM can move an already composed window
-    // without waiting for a swap or a new desktop image from this process.
-    if STATE.with_borrow(|s| s.as_ref().is_some_and(|s| s.fast && s.enabled)) {
-        if source == Source::Pill {
-            return false;
-        }
-        // Use one translucent primitive per control while tracking. Avoid both
-        // desktop capture and framebuffer copies on the window message path.
-        let a = match source {
-            Source::Desktop => 68,
-            Source::Sheet => 175,
-            _ => 136,
-        };
-        let tint = if dark {
-            Color32::from_rgba_unmultiplied(25, 28, 36, a)
-        } else {
-            Color32::from_white_alpha(a)
-        };
-        p.rect_filled(r, rad, tint);
-        p.rect_stroke(
-            r,
-            rad,
-            Stroke::new(0.8_f32, Color32::from_white_alpha(70)),
-            StrokeKind::Inside,
-        );
-        return true;
-    }
+    // Keep the same lens during native moves; capture remains on its worker.
     let Some(mut params) = STATE.with_borrow(|s| {
         s.as_ref()
             .filter(|s| s.enabled && (source != Source::Desktop || s.frame.is_some()))
@@ -406,8 +381,8 @@ pub fn paint(p: &Painter, r: Rect, rad: f32, dark: bool, source: Source) -> bool
 struct Gpu {
     program: gl::Program,
     vao: gl::VertexArray,
-    tex: [gl::Texture; 5],
-    sizes: [(i32, i32); 5],
+    tex: [gl::Texture; 6],
+    sizes: [(i32, i32); 6],
     serial: u64,
     uniforms: [Option<gl::UniformLocation>; 8],
 }
@@ -454,6 +429,7 @@ impl Gpu {
             g.create_texture()?,
             g.create_texture()?,
             g.create_texture()?,
+            g.create_texture()?,
         ];
         for id in tex {
             g.bind_texture(gl::TEXTURE_2D, Some(id));
@@ -471,7 +447,7 @@ impl Gpu {
             program,
             vao,
             tex,
-            sizes: [(0, 0); 5],
+            sizes: [(0, 0); 6],
             serial: 0,
             uniforms,
         })
@@ -507,6 +483,10 @@ impl Gpu {
         let target = gl::TEXTURE_2D;
         g.active_texture(gl::TEXTURE0);
         if source == Source::Desktop && data.is_some_and(|d| d.serial != self.serial) {
+            // Upload into the retired texture instead of overwriting a sample
+            // used by the immediately preceding frame on an integrated GPU.
+            self.tex.swap(4, 5);
+            self.sizes.swap(4, 5);
             self.tex.swap(0, 4);
             self.sizes.swap(0, 4);
         }

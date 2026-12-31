@@ -5,6 +5,7 @@ use std::{fs, time::Duration};
 impl App {
     pub fn test_input(&mut self, raw: &mut RawInput) {
         raw.events.retain(|e| matches!(e, Event::Screenshot { .. }));
+        if self.profile.as_ref().is_some_and(|p|p.join("annotate").exists()) { return; }
         if let Some(port) = self.test_port {
             let key = |key, modifiers| Event::Key {
                 key,
@@ -114,6 +115,23 @@ impl App {
         };
         let snap = || c.send_viewport_cmd(ViewportCommand::Screenshot(Default::default()));
         let mut advance = true;
+        if dir.join("annotate").exists() {
+            let now=c.input(|i|i.time);
+            match self.snapped {
+                0 if self.active.is_some()&&!self.busy&&self.requested.is_none()=>{
+                    self.annotation.open=true;self.annotation.started=now;self.snapped=1;
+                }
+                1 if now-self.annotation.started>0.5=>{
+                    self.annotation.family=Some(true);self.annotation.preset_started=now;self.snapped=2;
+                }
+                2 if now-self.annotation.preset_started>0.5=>{snap();self.snapped=3;}
+                3 if capture("annotation.png")=>{
+                    self.allow_exit=true;c.send_viewport_cmd(ViewportCommand::Close);
+                }
+                _=>{}
+            }
+            c.request_repaint_after(Duration::from_millis(30));return;
+        }
         if self.test_port.is_some() {
             match self.snapped {
                 0 | 1 | 2 | 3 | 4 | 7 | 9 | 10 | 11 | 12 | 13 | 16 | 17 | 18 | 19 => {}

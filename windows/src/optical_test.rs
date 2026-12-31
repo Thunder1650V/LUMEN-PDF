@@ -90,6 +90,16 @@ impl Test {
 }
 impl App {
     pub fn check_glass(&mut self, c: &Context) {
+        // Opt-in foreground gate for manual QA; no global input injection.
+        if self
+            .profile
+            .as_ref()
+            .is_some_and(|p| p.join("motion-wait").exists() && !p.join("motion-ready").exists())
+        {
+            self.start = std::time::Instant::now();
+            c.request_repaint_after(Duration::from_millis(100));
+            return;
+        }
         let t = self.start.elapsed().as_secs_f32();
         let state = self.optical.as_mut().unwrap();
         let dpi = c.pixels_per_point();
@@ -196,6 +206,15 @@ impl App {
                     .push((t, serial, blend, self.total_renders as usize));
             }
             if t > 7.1 {
+                let _ = std::fs::write(
+                    self.profile.as_ref().unwrap().join("status.txt"),
+                    format!(
+                        "{}; opaque={}; foreground={}",
+                        glass::status(),
+                        self.theme.opaque,
+                        unsafe { GetForegroundWindow() == self.hwnd as HWND }
+                    ),
+                );
                 let _ = std::fs::write(
                     self.profile.as_ref().unwrap().join("motion.json"),
                     serde_json::to_vec(&state.events).unwrap(),

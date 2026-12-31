@@ -1,6 +1,6 @@
-#define AppVersion "0.10.3"
+#define AppVersion "0.11.0"
 #ifndef PortableDir
-  #define PortableDir "..\artifacts\v0.10.3\portable"
+  #define PortableDir "..\artifacts\v0.11.0\portable"
 #endif
 [Setup]
 AppId={{4AC42608-FA04-47E6-989F-6CBE09FFE625}
@@ -13,7 +13,7 @@ UninstallDisplayName=LUMEN PDF
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-OutputDir=..\artifacts\v0.10.3
+OutputDir=..\artifacts\v0.11.0
 OutputBaseFilename=LumenPayload
 #ifdef Smoke
 Uninstallable=no

@@ -1,5 +1,13 @@
 # Linux preview verification
 
+## 0.4.0 annotation menus
+
+Tested in an isolated Ubuntu 22.04 WSL 2 environment. All 13 unit tests, the full document verification suite, 20 independent PDF assertions and the virtual-print checks passed. Each of the eight pen/brush presets was rendered, saved, reopened, recoloured, erased and restored with Undo. Opaque strokes were checked for gaps between input segments.
+
+The two annotation submenus were captured with Xvfb and Mesa software rendering. They overlay the reading canvas; no PDF layout shift is needed. Reduced motion and Lite/Eco bypass the rollout animation. The DEB installed successfully with its dependencies. The installed DEB, extracted RPM and portable archive reported 0.4.0 and contained the same executable. The pinned Arch recipe is included; this release has no new native Arch install test or prebuilt Arch binary.
+
+GNOME/Hyprland/KWin integrations were not changed. The compositor screenshots and hardware benchmarks below are **0.3.0 results**, not a fresh 0.4.0 performance certification. Native Fedora installation, physical printers, sustained GPU performance and pen-tablet pressure remain unverified for this update.
+
 ## 0.3.0 GNOME and Hyprland preview
 
 The Linux viewer passed 11 unit tests and its PDF verification suite. The shared Windows code passed 8 tests. The DEB installed on Ubuntu 26.04.1. The RPM, Arch and portable archives contained the same executable and reported version 0.3.0. Native Fedora and Arch installs remain untested for this version.

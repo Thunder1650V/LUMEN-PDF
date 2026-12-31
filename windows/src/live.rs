@@ -158,6 +158,7 @@ struct Filter {
     control: HWND,
     size: (usize, usize),
     excluded: Vec<HWND>,
+    reason: &'static str,
 }
 impl Drop for Filter {
     fn drop(&mut self) {
@@ -192,6 +193,7 @@ impl Filter {
             control: nil(),
             size: (0, 0),
             excluded: Vec::new(),
+            reason: "starting",
         };
         f.host = CreateWindowExW(
             WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT,
@@ -236,15 +238,18 @@ impl Filter {
         state: &Shared,
         buffer: &mut Vec<u8>,
     ) -> Option<(usize, usize, [i32; 2], usize)> {
+        self.reason = "not visible";
         if !visible(hwnd) {
             return None;
         }
         let mut b: RECT = zeroed();
         let mut pt: POINT = zeroed();
+        self.reason = "client bounds unavailable";
         if GetClientRect(hwnd, &mut b) == 0 || ClientToScreen(hwnd, &mut pt) == 0 {
             return None;
         }
         let (width, height) = (b.right as usize, b.bottom as usize);
+        self.reason = "unsupported dimensions";
         if !(16..=10000).contains(&width)
             || !(16..=10000).contains(&height)
             || width * height > 36_000_000
@@ -257,6 +262,7 @@ impl Filter {
         b.bottom += pt.y;
         let mut excluded = vec![hwnd];
         let mut next = hwnd;
+        self.reason = "window list overflow";
         for _ in 0..256 {
             next = GetWindow(next, GW_HWNDPREV);
             if next.is_null() {
@@ -284,14 +290,20 @@ impl Filter {
                 && r.top <= b.top
                 && r.right >= b.right
                 && r.bottom >= b.bottom
+                // Full-size no-activate overlays can have opaque window styles
+                // despite transparent composition. Keep the active viewer's
+                // sample alive; the filter excludes these surfaces below.
+                && GetForegroundWindow() != hwnd
                 && GetWindowLongW(next, GWL_EXSTYLE) as u32 & (WS_EX_LAYERED | WS_EX_TRANSPARENT)
                     == 0
             {
+                self.reason = "covered by another window";
                 return None;
             }
             excluded.push(next);
         }
         if self.excluded != excluded {
+            self.reason = "filter rejected";
             if MagSetWindowFilterList(self.control, 0, excluded.len() as _, excluded.as_mut_ptr())
                 == 0
             {
@@ -300,12 +312,22 @@ impl Filter {
             self.excluded = excluded;
         }
         if self.size != (width, height) {
+            self.reason = "capture resize failed";
             if MoveWindow(self.control, 0, 0, width as _, height as _, 0) == 0 {
                 return None;
             }
             self.size = (width, height)
         }
-        let step = (((width * height) as f32 / 120000.).sqrt().ceil() as usize).max(4);
+        // Half-resolution on ordinary displays: 2x2 taps cover every source
+        // pixel instead of skipping twelve of each sixteen. Keep the texture
+        // budget bounded on large displays without lowering quality on drag.
+        let step = (((width * height) as f32 / 1000000.).sqrt().ceil() as usize).max(2);
+        // A desktop-anchored lattice avoids text shimmering as the window
+        // moves by one pixel. The shader reprojects this frame to the window.
+        b.left = pt.x.div_euclid(step as i32) * step as i32;
+        b.top = pt.y.div_euclid(step as i32) * step as i32;
+        b.right = b.left + width as i32;
+        b.bottom = b.top + height as i32;
         let (w, h) = (width / step, height / step);
         buffer.resize(w * h * 4, 0);
         buffer.fill(0);
@@ -319,6 +341,7 @@ impl Filter {
             left: state.left.load(Relaxed),
             bottom: state.bottom.load(Relaxed),
         }));
+        self.reason = "capture callback not received";
         if MagSetWindowSource(self.control, b) != 0
             && !SAMPLE.with_borrow(|s| s.as_ref().is_some_and(|s| s.received))
         {
@@ -326,8 +349,11 @@ impl Filter {
             UpdateWindow(self.control);
         }
         let sample = SAMPLE.take()?;
+        if sample.received {
+            self.reason = "captured";
+        }
         *buffer = sample.out;
-        sample.received.then_some((w, h, [pt.x, pt.y], step))
+        sample.received.then_some((w, h, [b.left, b.top], step))
     }
 }
 // Sum change over the sampled strips. Tiny differences accumulate against the
@@ -373,43 +399,33 @@ unsafe fn run(hwnd: HWND, state: Arc<Shared>, ctx: Context) {
         )
     });
     let mut buffer = vec![];
+    let mut retired: Vec<Arc<Field>> = Vec::with_capacity(3);
     let mut serial = 0u64;
     let mut quiet = 0usize;
 
     let mut next = Instant::now();
     let mut soon = next;
     let mut paused = false;
+    let diagnostics = std::env::var_os("LUMEN_TEST_DIR")
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.join("capture-diagnostics").exists());
+    let mut last_reason = "";
     while !state.stop.load(Acquire) && IsWindow(hwnd) != 0 {
         let mut msg: MSG = zeroed();
         while PeekMessageW(&mut msg, nil(), 0, 0, PM_REMOVE) != 0 {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
-        // The Win32 size/move loop owns the compositor. Never reallocate or
-        // read back a magnifier surface for every intermediate window size.
-        let other = DRAG.get() as HWND;
-        let tracking = crate::caption::tracking()
-            || (!other.is_null()
-                && other != hwnd
-                && IsWindow(other) != 0
-                && windows_sys::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(1) < 0);
-        if tracking {
-            if !paused {
-                state.tracking.store(true, Release);
-                ctx.request_repaint();
-            }
-            paused = true;
-            MsgWaitForMultipleObjectsEx(0, nil(), 16, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
-            continue;
-        }
-        if paused {
-            state.tracking.store(false, Release);
-            ctx.request_repaint();
-            paused = false;
+        // Keep sampling on this worker during native moves. A single latest
+        // frame and the duty-cycle budget below prevent a render queue.
+        let tracking = crate::caption::tracking();
+        state.tracking.store(tracking, Release);
+        if tracking != paused {
+            paused = tracking;
             next = Instant::now();
             quiet = 0;
         }
-        let moving = MOVED.get();
+        let moving = MOVED.get() || tracking;
         if moving {
             next = next.min(soon);
             if next <= Instant::now() {
@@ -428,6 +444,12 @@ unsafe fn run(hwnd: HWND, state: Arc<Shared>, ctx: Context) {
             continue;
         }
         let captured = filter.capture(hwnd, &state, &mut buffer);
+        if filter.reason != last_reason {
+            if let Some(dir) = &diagnostics {
+                let _ = std::fs::write(dir.join("capture-status.txt"), filter.reason);
+            }
+            last_reason = filter.reason;
+        }
         if state.stop.load(Acquire) {
             break;
         }
@@ -455,8 +477,19 @@ unsafe fn run(hwnd: HWND, state: Arc<Shared>, ctx: Context) {
                     step,
                 });
                 *state.frame.lock().unwrap() = Some(field);
-                if let Some(previous) = old.and_then(Arc::into_inner) {
-                    buffer = previous.bgra
+                if let Some(previous) = old {
+                    retired.push(previous);
+                }
+                // The UI often still owns the immediately previous frame.
+                // Reuse an older released buffer instead of allocating a new
+                // high-resolution sample on every capture.
+                if let Some(index) = retired.iter().position(|v| Arc::strong_count(v) == 1) {
+                    if let Some(previous) = Arc::into_inner(retired.swap_remove(index)) {
+                        buffer = previous.bgra;
+                    }
+                }
+                if retired.len() > 2 {
+                    retired.remove(0);
                 }
                 repaint = true;
             } else {
@@ -464,7 +497,11 @@ unsafe fn run(hwnd: HWND, state: Arc<Shared>, ctx: Context) {
             }
         } else {
             quiet = 20;
-            repaint = state.frame.lock().unwrap().take().is_some();
+            // A transient resize miss should not change the material. Retain
+            // one prior sample only during the gesture, never when hidden.
+            if !tracking || !visible(hwnd) {
+                repaint = state.frame.lock().unwrap().take().is_some();
+            }
         }
         if repaint {
             ctx.request_repaint()
@@ -472,7 +509,7 @@ unsafe fn run(hwnd: HWND, state: Arc<Shared>, ctx: Context) {
         // A single latest frame, bounded capture duty cycle and no polling on the UI thread.
         let cost = start.elapsed().as_millis() as u64;
 
-        let minimum = (cost * 2).clamp(34, 78);
+        let minimum = (cost * 3).clamp(34, 92);
         soon = start + Duration::from_millis(if quiet > 2 { 120 } else { minimum });
         // Reposition promptly on a real window move. Passive movement has
         // a separate budget, while DWM transmits continuously underneath.

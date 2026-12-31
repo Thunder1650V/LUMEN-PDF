@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe"><img src="docs/images/setup.svg" width="24%" alt="Download Windows x64 installer"></a>
-  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip"><img src="docs/images/portable.svg" width="24%" alt="Download Windows x64 portable ZIP"></a>
-  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0"><img src="docs/images/linux.svg" width="24%" alt="Linux preview downloads for Debian, Fedora and Arch"></a>
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/windows-v0.11.0/LUMEN-PDF-Windows-x64-Setup.exe"><img src="docs/images/setup.svg" width="24%" alt="Download Windows x64 installer"></a>
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/windows-v0.11.0/LUMEN-PDF-Windows-x64-Portable.zip"><img src="docs/images/portable.svg" width="24%" alt="Download Windows x64 portable ZIP"></a>
+  <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.4.0"><img src="docs/images/linux.svg" width="24%" alt="Linux preview downloads for Debian, Fedora and Arch"></a>
   <a href="https://github.com/Thunder1650V/LUMEN-PDF/releases/download/android-v0.4.0/LUMEN-PDF-Android-0.4.0.apk"><img src="docs/images/android.svg" width="24%" alt="Download Android APK for phones and tablets"></a>
 </p>
 
@@ -29,11 +29,11 @@
 
 | Device | Get LUMEN | First launch |
 | :--- | :--- | :--- |
-| **Windows x64** · 0.10.3 | [Installer](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Setup.exe) or [portable ZIP](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/LUMEN-PDF-Windows-x64-Portable.zip) | Accept the suggested performance mode or pick your own. For portable use, extract the entire ZIP and open `LumenPDF.exe`. |
-| **Linux x86-64** · 0.3.0 preview | [DEB, RPM, Arch and portable](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0) | Follow the [Linux install guide](linux/README.md#install) and open **Field guide**. |
+| **Windows x64** · 0.11.0 preview | [Installer](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/windows-v0.11.0/LUMEN-PDF-Windows-x64-Setup.exe) or [portable ZIP](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/windows-v0.11.0/LUMEN-PDF-Windows-x64-Portable.zip) | Accept the suggested performance mode or pick your own. For portable use, extract the entire ZIP and open `LumenPDF.exe`. |
+| **Linux x86-64** · 0.4.0 preview | [DEB, RPM, Arch recipe and portable](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.4.0) | Follow the [Linux install guide](linux/README.md#install) and open **Field guide**. |
 | **Android 8+** · 0.4.0 preview | [Phone and tablet APK](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/android-v0.4.0/LUMEN-PDF-Android-0.4.0.apk) | Install the APK and open **Alpine Atlas** in the library. The same app adapts to both screen sizes. |
 
-Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The Android preview uses a test signing certificate. Check the [Windows hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/launch/SHA256SUMS.txt) or [Android hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/android-v0.4.0/SHA256SUMS.txt) before installing. For your first edit, try a copy of [Alpine Atlas](android/app/src/main/assets/Alpine%20Atlas.pdf).
+Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The Android preview uses a test signing certificate. Check the [Windows hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/windows-v0.11.0/SHA256SUMS.txt) or [Android hashes](https://github.com/Thunder1650V/LUMEN-PDF/releases/download/android-v0.4.0/SHA256SUMS.txt) before installing. For your first edit, try a copy of [Alpine Atlas](android/app/src/main/assets/Alpine%20Atlas.pdf).
 
 ## Android
 
@@ -82,6 +82,12 @@ Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The A
 
 ## Windows
 
+**New in 0.11.0 preview** · Open **Annotate** for a second glass tile, then **Pen** or **Brush** for four stroke presets in a third tile. The menus roll out over the page and honour Reduce motion. Stroke styles survive saving and reopening, including recolour and Undo. Native window dragging now keeps the glass renderer active, with paced painting to reduce drag stalls.
+
+![Windows annotation and brush menus over the bundled Field guide](docs/images/windows-annotate.png)
+
+[Download Windows 0.11.0](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/windows-v0.11.0) · [Checks and remaining limits](windows/TESTING.md)
+
 <p align="center">
   <a href="docs/images/windows.png"><img src="docs/images/windows.png" width="53%" alt="Windows light theme with thumbnails and the highlighter selected at 122% zoom"></a>
   &nbsp;
@@ -112,6 +118,10 @@ Windows builds are unsigned and were tested on Windows 11 x64 with OpenGL. The A
 [Windows guide](windows/README.md) &nbsp; · &nbsp; [Print options](windows/README.md#print) &nbsp; · &nbsp; [Local storage and recovery](windows/README.md#local-data-and-release-scope)
 
 ## Linux
+
+**New in 0.4.0 preview** · The same glass annotation menus, eight pen/brush presets and rollout animation as Windows. Lite and Eco retain solid controls. The screenshot below shows the document glass in a virtual X11 session; the compositor gallery underneath is from 0.3.0.
+
+![Linux annotation and brush menus over the Field guide](docs/images/linux-annotate.png)
 
 **Live desktop glass on Wayland**
 
@@ -154,7 +164,7 @@ The viewer also works on other Wayland and X11 desktops. Open PDFs in tabs, mark
 
 </details>
 
-[Download 0.3.0](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.3.0) &nbsp; · &nbsp; [Install and verify](linux/README.md#install) &nbsp; · &nbsp; [Arch recipe](linux/packaging/aur/PKGBUILD) &nbsp; · &nbsp; [Testing notes](linux/TESTING.md) &nbsp; · &nbsp; [GPU benchmark](#liquid-glass-performance)
+[Download 0.4.0](https://github.com/Thunder1650V/LUMEN-PDF/releases/tag/linux-v0.4.0) &nbsp; · &nbsp; [Install and verify](linux/README.md#install) &nbsp; · &nbsp; [Arch recipe](linux/packaging/aur/PKGBUILD) &nbsp; · &nbsp; [Testing notes](linux/TESTING.md) &nbsp; · &nbsp; [GPU benchmark](#liquid-glass-performance)
 
 ## Glass and performance
 

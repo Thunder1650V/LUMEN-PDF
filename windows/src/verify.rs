@@ -3,6 +3,7 @@ use eframe::egui::*;
 use std::path::Path;
 pub fn check(dir: &Path) -> R<()> {
     let _lib = Library::new();
+    verify_ink(dir)?;
     let mut pdf = Document::load(
         "guide.pdf".into(),
         include_bytes!("../assets/Welcome.pdf").to_vec(),
@@ -249,6 +250,44 @@ pub fn check(dir: &Path) -> R<()> {
         for i in 0..3 {
             rot.render(i, 410, 410, 0)?;
         }
+    }
+    Ok(())
+}
+fn verify_ink(dir:&Path)->R<()> {
+    let sample=include_bytes!("../assets/Welcome.pdf");
+    let clean=Document::load("baseline.pdf".into(),sample.to_vec(),"")?;
+    let base=clean.render(0,600,845,0)?;
+    let points:Vec<_>=(0..48).map(|i|pos2(95.+i as f32*7.,410.+(i as f32*0.23).sin()*22.)).collect();
+    for nib in 0..8 {
+        let mut doc=Document::load("ink.pdf".into(),sample.to_vec(),"")?;
+        doc.edit(Edit::StyledInk{page:0,points:points.clone(),rgb:[180,30,120],width:7.,nib})?;
+        let raster=doc.render(0,600,845,0)?;
+        let changed=base.pixels.iter().zip(&raster.pixels).filter(|(a,b)|a!=b).count();
+        if changed<150 {return Err(format!("Invisible ink preset {nib}: {changed}"));}
+        if nib<6 {
+            let size=doc.meta().sizes[0];
+            for pair in points.windows(2).skip(2).take(42) {
+                let pt=pair[0].lerp(pair[1],0.5);
+                let pixel=raster[((pt.x/size.x*600.).round() as usize,(pt.y/size.y*845.).round() as usize)];
+                if pixel.g()>75||pixel.r()<150 {return Err(format!("Gap in opaque stroke {nib}"));}
+            }
+        }
+        let marks=doc.marks(0)?;
+        if marks.len()!=1||marks[0].kind!=15||marks[0].text!=crate::ink::NAMES[nib]{return Err(format!("Preset metadata {nib}"));}
+        doc.save(dir.join(format!("preset-{nib}.pdf")),false)?;
+        let reopened=Document::open(dir.join(format!("preset-{nib}.pdf")),"")?;
+        if reopened.render(0,600,845,0)?.pixels!=raster.pixels{return Err(format!("Preset reopen {nib}"));}
+        doc.edit(Edit::Update(marks[0].clone(),[10,150,50],"Brush note".into()))?;
+        let recolored=doc.render(0,600,845,0)?;
+        if recolored.pixels==raster.pixels{return Err(format!("Recolour {nib}"));}
+        doc.edit(Edit::Undo)?;
+        if doc.render(0,600,845,0)?.pixels!=raster.pixels{return Err(format!("Recolour undo {nib}"));}
+        doc.edit(Edit::Erase(0,points[10]))?;
+        if !doc.marks(0)?.is_empty(){return Err(format!("Eraser {nib}"));}
+        doc.edit(Edit::Undo)?;
+        if doc.render(0,600,845,0)?.pixels!=raster.pixels{return Err(format!("Eraser undo {nib}"));}
+        let bytes:Vec<_>=raster.pixels.iter().flat_map(|p|p.to_srgba_unmultiplied()).collect();
+        image::save_buffer(dir.join(format!("preset-{nib}.png")),&bytes,600,845,image::ColorType::Rgba8).map_err(|e|e.to_string())?;
     }
     Ok(())
 }

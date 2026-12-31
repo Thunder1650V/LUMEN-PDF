@@ -1,0 +1,1 @@
+Live desktop refraction is active; opaque=false; foreground=true

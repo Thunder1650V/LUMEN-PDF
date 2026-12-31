@@ -18,6 +18,7 @@ pub struct Prefs {
     pub theme: usize,
     pub material: usize,
     pub tint: u8,
+    pub nib: usize,
     pub live_desktop: bool,
     #[cfg(target_os = "linux")]
     pub kwin_glass: bool,
@@ -51,6 +52,7 @@ impl Prefs {
             .ok()
             .and_then(|data| serde_json::from_slice(&data).ok())
             .unwrap_or_default();
+        pref.nib = pref.nib.min(7);
         if let Some(marker) = std::env::current_exe()
             .ok()
             .and_then(|path| fs::read_to_string(path.with_file_name("Lumen.mode")).ok())
@@ -105,6 +107,7 @@ impl Default for Prefs {
             theme: 0,
             material: 0,
             tint: 134,
+            nib: 0,
             live_desktop: true,
             #[cfg(target_os = "linux")]
             kwin_glass: false,
@@ -270,6 +273,7 @@ pub struct App {
     pub print: crate::printing::Form,
     pub initial: bool,
     pub tool: usize,
+    pub annotation: crate::annotation::Menus,
     pub color: [u8; 3],
     pub width: f32,
     pub font_size: f32,
@@ -398,6 +402,7 @@ impl App {
             field: String::new(),
             initial: false,
             tool: 0,
+            annotation: Default::default(),
             color: [255, 217, 65],
             width: 2.,
             font_size: 16.,
@@ -522,6 +527,7 @@ impl App {
         }
     }
     pub fn activate(&mut self, i: Option<usize>) {
+        self.annotation.close();
         self.dragged = None;
         self.drag_tab = None;
         self.active = i;
@@ -541,6 +547,7 @@ impl App {
         self.ctx.request_repaint();
     }
     pub fn show(&mut self, d: Dialog, text: impl Into<String>) {
+        self.annotation.close();
         self.dialog = d;
         self.field = text.into();
         self.initial = true;
@@ -698,6 +705,7 @@ impl App {
         self.ctx.request_repaint()
     }
     pub fn select_tool(&mut self, i: usize) {
+        self.annotation.close();
         self.tool = i;
         self.stroke = None;
         if i == 6 {

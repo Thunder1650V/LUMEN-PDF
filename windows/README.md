@@ -1,4 +1,4 @@
-# LUMEN PDF 0.10.3
+# LUMEN PDF 0.11.0
 
 A Windows x64 reader and PDF editor. The window, interaction logic, scrolling, editing commands, storage, print path and background worker are written in Rust. The program links to the pinned native PDFium engine. It uses Windows networking for web PDFs and the default browser for external sites. It requires no .NET installation or embedded browser.
 
@@ -47,7 +47,8 @@ All modes reuse page positions when scrolling. Cache targets apply to rendered p
 - Wheel input glides to a target and stops. Pixel input tracks touchpad movement directly. Reduce motion overrides Smooth scrolling. Both switches are under Settings → Reading.
 - In Full mode, go to Settings → Appearance and choose Liquid Glass and Clear, Regular or Thick. The centre uses the live background with no added blur. Tint adjusts the colour overlay. Edge refraction controls the bend. Reduce motion disables spring transitions, press waves and the moving light.
 - The desktop can show through the sidebar, top bar and bottom controls. The floating editing tools refract the document beneath them. The reading surface itself stays opaque.
-- During native window moves and live resizing, Lumen uses Windows compositor glass. Detailed edge refraction returns once the gesture ends. This keeps desktop capture off the drag path. During normal reading the sampler slows down on a still desktop. The glass can lag a fast video or animation. Windows may disable transparency or prevent capture of some content.
+- Native window moves and resizing keep the same Liquid Glass renderer. Desktop sampling continues on its background worker with one latest frame and a bounded capture budget; moving the window no longer deliberately replaces the lens with frosted glass. Idle sampling still slows down, and capture can lag fast movement. Windows may disable transparency or prevent capture of some content.
+- Clear glass uses finer, desktop-aligned backdrop samples to reduce pixelation and shimmer. Dragging temporarily avoids a blocking graphics refresh wait, then restores it on release. Reused CPU buffers and rotating GPU textures limit allocation and upload stalls. These changes reduce common stalls; they do not guarantee stutter-free movement on every GPU.
 - Refract the live desktop is on by default in Liquid Glass. Windows supplies an in-memory view of the area behind the app. Lumen reduces the colour data around the controls and skips the central reading area when making the shader texture. The app does not save these samples or send them anywhere. Background content may be visible in screenshots or when sharing the app. Disable this switch to use Windows blur without desktop sampling. Choose Solid to hide the backdrop.
 
 ## Print
@@ -62,9 +63,22 @@ Open the print preview with Ctrl+P, the printer button in the document toolbar o
 
 LUMEN fits each page to the printable area without changing its aspect ratio. The preview represents the page layout before printer-specific effects, such as N-up, booklet mode or additional colour management. Output uses up to 3,200 pixels on the long side. Restricted print quality is capped at 150 pixels per PDF inch. Use Save as to preserve searchable text and editable PDF structure.
 
+## Glass annotation menus
+
+Choose **Annotate** in the floating dock to open a second tile. It groups Pen, Brush, Highlight, Free highlight, Eraser, stroke size and colour. Pen and Brush open a third tile with previews. Both menus roll out downwards and stay above the document without shifting it. Escape closes the preset tile first, then the annotation tile. Choosing a tool or clicking outside dismisses them. Reduced motion skips the rollout; Lite and Eco keep solid controls.
+
+| Pens | Brushes |
+| --- | --- |
+| Monoline | Round brush |
+| Fountain | Flat brush |
+| Fineliner | Soft brush |
+| Chisel | Dry brush |
+
+The preset is remembered. Width tapering and directional strokes use the same geometry in the live preview and PDF. Each finished stroke remains one editable ink annotation, including the layered soft and dry brushes. Save, reopen, recolour, eraser and undo preserve the appearance. These are eight built-in presets; stylus pressure, imported brush packs and painting layers are not included.
+
 ## Editing
 
-- Ctrl+K searches commands and tools. Choose text selection, highlight, pen, added text, original text editing or signature from the floating dock. More tools includes shapes, free highlighting, notes, underlining, strikeout, cropping and erasing. The colour control opens the palette.
+- Ctrl+K searches commands and tools. The floating dock holds selection, hand scrolling, Annotate, text, signature and notes. More tools includes shapes, underlining, strikeout and cropping. The colour control opens the palette.
 - Select text on one page and choose Copy or Highlight. Ctrl+C respects copy permission. Highlights lists annotations and lets you edit notes, recolour and remove marks. Export notes writes Markdown or plain text.
 - Added text uses printable ASCII. Existing text can be edited for supported top-level objects with verified glyphs in the original font. There is no paragraph reflow or OCR. Signatures are visual drawings or imported PNG/JPEG images. They are stored in the document when placed. No cryptographic signing or signature verification is performed.
 - Organize pages accepts page numbers and ranges. Rotate, delete, move, duplicate, insert blank pages, merge another PDF or extract pages. Split writes separate page files. Drag thumbnails to reorder individual pages.

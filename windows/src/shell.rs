@@ -197,6 +197,8 @@ impl App {
                 c.send_viewport_cmd(ViewportCommand::Fullscreen(
                     !i.viewport().fullscreen.unwrap_or(false),
                 ))
+            } else if k(Key::Escape) && self.annotation.back() {
+                self.stroke = None;
             } else if k(Key::Escape) {
                 self.tool = 0;
                 self.stroke = None;
@@ -821,6 +823,8 @@ impl eframe::App for App {
         [0.; 4]
     }
     fn update(&mut self, c: &Context, frame: &mut eframe::Frame) {
+        #[cfg(windows)]
+        crate::caption::pace_gl();
         self.frame += 1;
         self.desired.clear();
         self.poll();

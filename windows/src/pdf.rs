@@ -42,6 +42,7 @@ pub struct Meta {
 }
 #[derive(Clone, Debug)]
 pub enum Edit {
+    StyledInk { page: usize, points: Vec<Pos2>, rgb: [u8;3], width: f32, nib: usize },
     Mark {
         page: usize,
         kind: i32,
@@ -551,7 +552,7 @@ impl Document {
         }
         let perm = unsafe { FPDF_GetDocPermissions(self.doc.h) };
         if perm
-            & (if matches!(e, Mark { .. } | Update(..) | Remove(..) | Erase(..)) {
+            & (if matches!(e, StyledInk { .. } | Mark { .. } | Update(..) | Remove(..) | Erase(..)) {
                 32
             } else {
                 8
@@ -690,6 +691,67 @@ unsafe fn mutate(d: &NativeDoc, edit: Edit) -> R<()> {
     use Edit::*;
     let h = d.h;
     match edit {
+        StyledInk {page,points,rgb,width,nib} => {
+            let paths=crate::ink::paths(&points,width,nib);
+            if paths.is_empty() {return Err("Draw a stroke on the page".into());}
+            let p=d.page(page)?;
+            let area=paths.iter().fold(Rect::NOTHING,|r,path|r.union(Rect::from_points(&path.points).expand(path.width)));
+            let a=Annot(FPDFPage_CreateAnnot(p.0,15));
+            if a.0.is_null(){return Err("Cannot create ink".into());}
+            ok(FPDFAnnot_SetRect(a.0,&p.bounds(area)))?;
+            let mut pts:Vec<_>=points.iter().map(|v|p.to_pdf(*v)).collect();
+            if pts.len()==1{pts.push([pts[0][0]+0.01,pts[0][1]]);}
+            if FPDFAnnot_AddInkStroke(a.0,pts.as_ptr(),pts.len())<0{return Err("Cannot write ink".into());}
+            paint(a.0,rgb,255,"")?;
+            ok(FPDFAnnot_SetBorder(a.0,0.,0.,width))?;
+            ok(FPDFAnnot_SetFlags(a.0,4))?;
+            set(a.0,b"T\0","LUMEN PDF")?;
+            set(a.0,b"LumenNib\0",&nib.min(7).to_string())?;
+            set(a.0,b"LumenText\0",crate::ink::NAMES[nib.min(7)])?;
+            // One filled path for variable-width strokes, or at most five
+            // continuous paths for layered brushes. No object per input point.
+            let variable=matches!(nib,1|3|4|5);
+            let append=|object:H|->R<()> {if FPDFAnnot_AppendObject(a.0,object)==0{FPDFPageObj_Destroy(object);Err("Cannot save brush appearance".into())}else{Ok(())}};
+            if variable {
+                let [start_x,start_y]=p.to_pdf(paths[0].points[0]);
+                let obj=FPDFPageObj_CreateNewPath(start_x,start_y);
+                if obj.is_null(){return Err("Cannot create brush path".into());}
+                let build=(||->R<()>{
+                    for path in &paths {
+                        let from=path.points[0];let to=path.points[1];
+                        let normal=(to-from).normalized().rot90()*path.width*0.5;
+                        let polygon=|points:&[Pos2]|->R<()> {
+                            for (index,v) in points.iter().enumerate(){let [x,y]=p.to_pdf(*v);ok(if index==0{FPDFPath_MoveTo(obj,x,y)}else{FPDFPath_LineTo(obj,x,y)})?;}
+                            ok(FPDFPath_Close(obj))
+                        };
+                        polygon(&[from+normal,to+normal,to-normal,from-normal])?;
+                        for center in [from,to] {
+                            let ring:Vec<_>=(0..12).map(|i|center+vec2((i as f32*std::f32::consts::TAU/12.).cos(),(i as f32*std::f32::consts::TAU/12.).sin())*(path.width*0.5)).collect();
+                            // Same winding as the segment quad: union, never holes.
+                            polygon(&ring)?;
+                        }
+                    }
+                    ok(FPDFPageObj_SetFillColor(obj,rgb[0] as _,rgb[1] as _,rgb[2] as _,255))?;
+                    ok(FPDFPath_SetDrawMode(obj,2,0))
+                })();
+                if let Err(error)=build {FPDFPageObj_Destroy(obj);return Err(error);}
+                append(obj)?;
+            } else {
+                for path in paths {
+                    let [x,y]=p.to_pdf(path.points[0]);let obj=FPDFPageObj_CreateNewPath(x,y);
+                    if obj.is_null(){return Err("Cannot create brush path".into());}
+                    let build=(||->R<()>{
+                        for v in path.points.iter().skip(1){let [x,y]=p.to_pdf(*v);ok(FPDFPath_LineTo(obj,x,y))?;}
+                        ok(FPDFPageObj_SetStrokeColor(obj,rgb[0] as _,rgb[1] as _,rgb[2] as _,path.alpha as _))?;
+                        ok(FPDFPageObj_SetStrokeWidth(obj,path.width))?;ok(FPDFPageObj_SetLineCap(obj,1))?;ok(FPDFPageObj_SetLineJoin(obj,1))?;
+                        ok(FPDFPath_SetDrawMode(obj,0,1))
+                    })();
+                    if let Err(error)=build{FPDFPageObj_Destroy(obj);return Err(error);}
+                    append(obj)?;
+                }
+            }
+            p.appearances()?
+        }
         Mark {
             page,
             kind,
@@ -767,8 +829,19 @@ unsafe fn mutate(d: &NativeDoc, edit: Edit) -> R<()> {
                 if a.0.is_null() {
                     return Err("Annotation no longer exists".into());
                 }
-                FPDFAnnot_SetAP(a.0, 0, nil());
-                paint(a.0, rgb, if m.kind == 9 { 110 } else { 255 }, &note)?;
+                if FPDFAnnot_GetStringValue(a.0,b"LumenNib\0".as_ptr(),nil(),0)>2 {
+                    for index in 0..FPDFAnnot_GetObjectCount(a.0) {
+                        let obj=FPDFAnnot_GetObject(a.0,index);
+                        let (mut r,mut g,mut b,mut alpha)=(0,0,0,255);
+                        if FPDFPageObj_GetStrokeColor(obj,&mut r,&mut g,&mut b,&mut alpha)!=0 {ok(FPDFPageObj_SetStrokeColor(obj,rgb[0] as _,rgb[1] as _,rgb[2] as _,alpha))?;}
+                        if FPDFPageObj_GetFillColor(obj,&mut r,&mut g,&mut b,&mut alpha)!=0 {ok(FPDFPageObj_SetFillColor(obj,rgb[0] as _,rgb[1] as _,rgb[2] as _,alpha))?;}
+                        ok(FPDFAnnot_UpdateObject(a.0,obj))?;
+                    }
+                    set(a.0,b"Contents\0",&note)?;
+                } else {
+                    FPDFAnnot_SetAP(a.0, 0, nil());
+                    paint(a.0, rgb, if m.kind == 9 { 110 } else { 255 }, &note)?;
+                }
             }
             p.appearances()?
         }
