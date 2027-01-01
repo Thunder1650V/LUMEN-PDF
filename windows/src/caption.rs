@@ -100,6 +100,26 @@ unsafe extern "system" fn proc(
             BAR.with_borrow_mut(|b| b.paint = None);
             KillTimer(hwnd, 0x4c47);
             windows_sys::Win32::Graphics::Gdi::InvalidateRect(hwnd, std::ptr::null(), 0);
+            if msg == WM_EXITSIZEMOVE {
+                let mut rect: RECT = std::mem::zeroed();
+                if GetWindowRect(hwnd, &mut rect) != 0 {
+                    let mut position = WINDOWPOS { hwnd, hwndInsertAfter: std::ptr::null_mut(),
+                        x: rect.left, y: rect.top, cx: rect.right-rect.left, cy: rect.bottom-rect.top,
+                        flags: SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE };
+                    DefSubclassProc(hwnd, WM_WINDOWPOSCHANGED, 0, (&mut position as *mut WINDOWPOS) as isize);
+                }
+            }
+        }
+        WM_WINDOWPOSCHANGED if tracking() && l != 0 => {
+            let position = &*(l as *const WINDOWPOS);
+            if position.flags & SWP_NOSIZE != 0 {
+                // Native movement must not synchronously rebuild the egui UI
+                // for every pointer event. Capture-driven paints still run;
+                // glass obtains its current screen origin directly from HWND.
+                // Deliver the final Moved event on release. Resizes retain the
+                // normal winit path so surface dimensions never go stale.
+                return DefWindowProcW(hwnd, msg, w, l);
+            }
         }
         WM_PAINT if tracking() => {
             let remaining = BAR.with_borrow_mut(|b| {
